@@ -1,0 +1,21 @@
+{
+  "category": "Boissons et alternatives végétales",
+  "foods": [
+    {"id": "lait-de-soja-nature", "ciqualCode": 18900, "name": "Boisson au soja nature", "portions": [125, {"label": "1 verre", "grams": 250}, 500]},
+    {"id": "lait-de-soja-enrichi-calcium", "ciqualCode": 18901, "name": "Boisson au soja enrichie en calcium", "portions": [125, {"label": "1 verre", "grams": 250}, 500]},
+    {"id": "boisson-avoine", "ciqualCode": 18899, "name": "Boisson à l'avoine nature", "portions": [125, {"label": "1 verre", "grams": 250}, 500]},
+    {"id": "boisson-amande", "ciqualCode": 18107, "name": "Boisson à l'amande nature", "portions": [125, {"label": "1 verre", "grams": 250}, 500]},
+    {"id": "boisson-riz", "ciqualCode": 18904, "name": "Boisson au riz nature", "portions": [125, {"label": "1 verre", "grams": 250}, 500]},
+    {"id": "boisson-coco", "ciqualCode": 18907, "name": "Boisson à la noix de coco nature", "portions": [125, {"label": "1 verre", "grams": 250}, 500]},
+    {"id": "dessert-soja-nature", "ciqualCode": 19693, "name": "Dessert au soja nature (type yaourt)", "portions": [{"label": "½ pot", "grams": 60}, {"label": "1 pot", "grams": 125}, {"label": "2 pots", "grams": 250}]},
+    {"id": "dessert-soja-nature-calcium", "ciqualCode": 19694, "name": "Dessert au soja nature enrichi en calcium", "portions": [{"label": "½ pot", "grams": 60}, {"label": "1 pot", "grams": 125}, {"label": "2 pots", "grams": 250}]},
+    {"id": "dessert-soja-fruits-calcium", "ciqualCode": 19692, "name": "Dessert au soja aux fruits enrichi en calcium", "portions": [{"label": "½ pot", "grams": 60}, {"label": "1 pot", "grams": 125}, {"label": "2 pots", "grams": 250}]},
+    {"id": "creme-de-soja", "ciqualCode": 11214, "name": "Crème de soja", "portions": [{"label": "1 c.s.", "grams": 15}, 50, 100]},
+    {"id": "lait-de-coco", "ciqualCode": 18041, "name": "Lait de coco", "portions": [50, 100, 200]},
+    {"id": "jus-d-orange", "ciqualCode": 2070, "name": "Jus d'orange pur jus", "portions": [100, {"label": "1 verre", "grams": 200}, 330]},
+    {"id": "jus-de-pomme", "ciqualCode": 2074, "name": "Jus de pomme pur jus", "portions": [100, {"label": "1 verre", "grams": 200}, 330]},
+    {"id": "jus-de-tomate", "ciqualCode": 2032, "name": "Jus de tomate salé", "portions": [100, {"label": "1 verre", "grams": 200}, 330]},
+    {"id": "jus-de-carotte", "ciqualCode": 2006, "name": "Jus de carotte pur jus", "portions": [100, {"label": "1 verre", "grams": 200}, 330]},
+    {"id": "eau-de-coco", "ciqualCode": 18011, "name": "Eau de coco", "portions": [125, {"label": "1 verre", "grams": 250}, 330]}
+  ]
+}

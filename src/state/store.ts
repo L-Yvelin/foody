@@ -1,0 +1,116 @@
+import { computed, effect, signal } from '@preact/signals'
+import { foodById } from '../domain/catalog'
+import { exampleMeals } from '../domain/example-meals'
+import { usualPortion } from '../domain/food'
+import type { MealItem, SavedMeal } from '../domain/meal'
+import { assessMeal } from '../domain/scoring'
+import { DEFAULT_SETTINGS, type Settings } from '../domain/settings'
+import { suggestAdditions } from '../domain/suggestions'
+import { parseBackup, serializeBackup } from '../storage/backup'
+import {
+  parseMealItems,
+  parseSavedMeals,
+  parseSettings,
+  parseSetupDone,
+} from '../storage/codec'
+import { readStored, writeStored } from '../storage/local-store'
+
+const storedSettings = readStored('settings')
+export const settings = signal<Settings>(parseSettings(storedSettings))
+export const setupDone = signal(parseSetupDone(readStored('setup'), storedSettings))
+export const draftItems = signal<MealItem[]>(parseMealItems(readStored('draft')))
+const storedMeals = readStored('meals')
+export const savedMeals = signal<SavedMeal[]>(
+  storedMeals === undefined ? exampleMeals(new Date()) : parseSavedMeals(storedMeals),
+)
+
+effect(() => writeStored('settings', settings.value))
+effect(() => writeStored('setup', setupDone.value))
+effect(() => writeStored('draft', draftItems.value))
+effect(() => writeStored('meals', savedMeals.value))
+
+export const draftAssessment = computed(() => assessMeal(draftItems.value, settings.value))
+export const draftSuggestions = computed(() => suggestAdditions(draftItems.value, settings.value))
+
+export function addFood(foodId: string, grams?: number): void {
+  const food = foodById(foodId)
+  if (!food) return
+  draftItems.value = [...draftItems.value, { foodId, grams: grams ?? usualPortion(food).grams }]
+}
+
+export function setItemGrams(index: number, grams: number): void {
+  draftItems.value = draftItems.value.map((item, position) =>
+    position === index ? { ...item, grams } : item,
+  )
+}
+
+export function removeItem(index: number): void {
+  draftItems.value = draftItems.value.filter((_, position) => position !== index)
+}
+
+export function clearDraft(): void {
+  draftItems.value = []
+}
+
+export function saveDraft(name: string): boolean {
+  if (draftItems.value.length === 0) return false
+  const now = new Date()
+  const meal: SavedMeal = {
+    id: crypto.randomUUID(),
+    name: name.trim() || `Repas du ${now.toLocaleDateString('fr-FR')}`,
+    savedAt: now.toISOString(),
+    items: draftItems.value.map((item) => ({ ...item })),
+  }
+  savedMeals.value = [meal, ...savedMeals.value]
+  return true
+}
+
+export function loadMeal(id: string): void {
+  const meal = savedMeals.value.find((candidate) => candidate.id === id)
+  if (meal) draftItems.value = meal.items.map((item) => ({ ...item }))
+}
+
+export function deleteMeal(id: string): void {
+  savedMeals.value = savedMeals.value.filter((meal) => meal.id !== id)
+}
+
+export function addExampleMeals(): void {
+  const missing = exampleMeals(new Date()).filter(
+    (example) => !savedMeals.value.some((meal) => meal.id === example.id),
+  )
+  savedMeals.value = [...missing, ...savedMeals.value]
+}
+
+export function updateSettings(patch: Partial<Settings>): void {
+  settings.value = { ...settings.value, ...patch }
+}
+
+export function completeSetup(): void {
+  setupDone.value = true
+}
+
+export function restartSetup(): void {
+  setupDone.value = false
+}
+
+export function resetEverything(): void {
+  savedMeals.value = []
+  draftItems.value = []
+  settings.value = { ...DEFAULT_SETTINGS }
+  setupDone.value = false
+}
+
+export function exportBackup(): string {
+  return serializeBackup(settings.value, savedMeals.value)
+}
+
+export function importBackup(text: string): boolean {
+  const backup = parseBackup(text, settings.value)
+  if (!backup) return false
+  if (backup.meals) savedMeals.value = backup.meals
+  if (backup.settings) {
+    settings.value = backup.settings
+    setupDone.value = true
+  }
+  return true
+}

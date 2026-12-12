@@ -1,0 +1,210 @@
+import { useState } from 'preact/hooks'
+import { foodById } from '../../domain/catalog'
+import { NUTRIENTS } from '../../domain/nutrients'
+import {
+  scoreTone,
+  type MealAssessment,
+  type NutrientResult,
+  type ScoreTone,
+} from '../../domain/scoring'
+import type { Target } from '../../domain/target'
+import { formatNumber } from '../../format'
+import { navigate, routeHref } from '../../state/router'
+import { clearDraft, draftAssessment, draftItems, saveDraft } from '../../state/store'
+import { ReferenceTag } from '../components/reference-tag'
+
+function targetText(target: Target): string {
+  switch (target.kind) {
+    case 'atLeast':
+      return `≥ ${formatNumber(target.amount)}`
+    case 'atMost':
+      return `≤ ${formatNumber(target.amount)}`
+    case 'between':
+      return `${formatNumber(target.min)}–${formatNumber(target.max)}`
+  }
+}
+
+function missingText(foodIds: readonly string[]): string {
+  const names = foodIds.map((id) => foodById(id)?.name ?? id).join(', ')
+  return `Valeur absente de la source pour : ${names}. Le total affiché est un minimum.`
+}
+
+function NutrientRow({ result }: { result: NutrientResult }) {
+  const { label, unit } = NUTRIENTS[result.nutrient]
+  const percent = result.score * 100
+  const incomplete = result.missingFoodIds.length > 0 && !result.coveredElsewhere
+  const shownUnit = result.measure === 'energyShare' ? "% de l'énergie" : unit
+  return (
+    <div class={`nutrient-row tone-${result.coveredElsewhere ? 'good' : scoreTone(percent)}`}>
+      <span class="nutrient-row-label">
+        <span class="nutrient-row-name">{label}</span>
+        <ReferenceTag reference={result.reference} />
+        {incomplete && (
+          <span class="reference-tag reference-tag-warning" title={missingText(result.missingFoodIds)}>
+            donnée partielle
+          </span>
+        )}
+      </span>
+      <span class="nutrient-row-value">
+        {formatNumber(result.actual)} {shownUnit}
+      </span>
+      <span class="nutrient-row-target">
+        {result.coveredElsewhere ? 'couvert par ailleurs' : targetText(result.target)}
+      </span>
+      {!result.coveredElsewhere && (
+        <div class="meter">
+          <div class="meter-fill" style={{ width: `${percent}%` }} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+function NutrientGroup({ title, hint, results }: { title: string; hint: string; results: NutrientResult[] }) {
+  if (results.length === 0) return null
+  return (
+    <>
+      <h3 class="group-title">
+        {title} <small>{hint}</small>
+      </h3>
+      {results.map((result) => (
+        <NutrientRow key={result.nutrient} result={result} />
+      ))}
+    </>
+  )
+}
+
+function percentage(ratio: number): number {
+  return Math.round(ratio * 100)
+}
+
+const SCORE_VERDICTS: Record<ScoreTone, string> = {
+  good: 'Bon',
+  fair: 'Moyen',
+  poor: 'Faible',
+}
+
+function ScoreHead({ assessment }: { assessment: MealAssessment }) {
+  const score = Math.round(assessment.score)
+  const tone = scoreTone(score)
+  return (
+    <header class={`label-head tone-${tone}`}>
+      <p class="label-score" role="img" aria-label={`Score : ${score} sur 100`}>
+        {score}
+        <span class="label-scale">/100</span>
+      </p>
+      <div class="label-summary">
+        <b class="label-verdict">{SCORE_VERDICTS[tone]}</b>
+        <ul class="label-facts">
+          <li title="Repères à atteindre">Adéquation {percentage(assessment.adequacy)}/100</li>
+          <li title="Plafonds à respecter">Modération {percentage(assessment.moderation)}/100</li>
+        </ul>
+      </div>
+    </header>
+  )
+}
+
+function EmptyHead() {
+  return (
+    <header class="label-head">
+      <p class="label-score" aria-hidden="true">
+        –
+      </p>
+      <div class="label-summary">
+        <b class="label-verdict">Score du repas</b>
+        <ul class="label-facts">
+          <li>Il apparaîtra ici.</li>
+        </ul>
+      </div>
+    </header>
+  )
+}
+
+function ScoreDetails({ assessment }: { assessment: MealAssessment }) {
+  const { nutrients } = assessment
+  const incompleteCount = nutrients.filter(
+    (result) => result.missingFoodIds.length > 0 && !result.coveredElsewhere,
+  ).length
+  const uncovered = nutrients.filter(
+    (result) => result.target.kind === 'atLeast' && !result.coveredElsewhere && result.actual === 0,
+  )
+  return (
+    <>
+      <ul class="score-facts">
+        <li>
+          Énergie : {formatNumber(assessment.totals.energy)} kcal (cible ≈{' '}
+          {formatNumber(assessment.energyTargetKcal)})
+        </li>
+        <li>
+          Sucres totaux : {assessment.missing.sugars && 'au moins '}
+          {formatNumber(assessment.totals.sugars)} g (non notés)
+        </li>
+        {incompleteCount > 0 && (
+          <li class="warning-text">
+            Données partielles pour {incompleteCount} nutriment
+            {incompleteCount > 1 && 's'}
+          </li>
+        )}
+      </ul>
+      <p class="hint">
+        Indice indicatif, non validé cliniquement. Score = adéquation × modération, chaque repère
+        journalier étant divisé par le diviseur du repas.{' '}
+        <a href={routeHref('methode')}>Méthode et sources</a>
+      </p>
+      {uncovered.length > 0 && (
+        <p class="hint">
+          Aucun apport dans ce repas : {uncovered.map((result) => NUTRIENTS[result.nutrient].label).join(', ')}.
+          Si vous les couvrez autrement (complément, aliments enrichis, soleil pour la vitamine D),
+          indiquez-le dans les <a href={routeHref('reglages')}>réglages</a>.
+        </p>
+      )}
+      <NutrientGroup
+        title="À atteindre"
+        hint="comptent dans l'adéquation"
+        results={nutrients.filter((result) => result.target.kind === 'atLeast')}
+      />
+      <NutrientGroup
+        title="À équilibrer"
+        hint="minimum dans l'adéquation, maximum dans la modération"
+        results={nutrients.filter((result) => result.target.kind === 'between')}
+      />
+      <NutrientGroup
+        title="À limiter"
+        hint="comptent dans la modération"
+        results={nutrients.filter((result) => result.target.kind === 'atMost')}
+      />
+    </>
+  )
+}
+
+export function MealScore() {
+  const [name, setName] = useState('')
+  const hasItems = draftItems.value.length > 0
+  const save = () => {
+    if (!saveDraft(name)) return
+    setName('')
+    navigate('historique')
+  }
+  return (
+    <section class="label" aria-label="Score du repas">
+      {hasItems ? <ScoreHead assessment={draftAssessment.value} /> : <EmptyHead />}
+      <div class="label-body">
+        {hasItems && <ScoreDetails assessment={draftAssessment.value} />}
+        <div class="toolbar toolbar-spaced">
+          <input
+            placeholder="Nom du repas (optionnel)"
+            aria-label="Nom du repas"
+            value={name}
+            onInput={(event) => setName(event.currentTarget.value)}
+          />
+          <button type="button" class="button" disabled={!hasItems} onClick={save}>
+            Enregistrer
+          </button>
+          <button type="button" class="button button-ghost" onClick={clearDraft}>
+            Vider
+          </button>
+        </div>
+      </div>
+    </section>
+  )
+}

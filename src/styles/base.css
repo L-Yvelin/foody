@@ -1,0 +1,96 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font: 15px/1.5 var(--font-text);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h2 {
+  margin: 0 0 14px;
+  font-size: 26px;
+  font-weight: 700;
+  font-stretch: 75%;
+  line-height: 1.1;
+}
+
+small {
+  color: var(--color-muted);
+}
+
+input,
+select,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+input,
+select {
+  min-height: 40px;
+  padding: 8px 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-control);
+  border-radius: var(--radius-control);
+}
+
+input:focus-visible,
+select:focus-visible {
+  border-color: var(--color-ink);
+}
+
+input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  accent-color: var(--color-ink);
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+table {
+  width: 100%;
+  margin-top: 6px;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 2px 0;
+  font-weight: inherit;
+  text-align: left;
+}
+
+td:last-child {
+  text-align: right;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}

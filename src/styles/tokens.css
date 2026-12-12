@@ -1,0 +1,50 @@
+:root {
+  color-scheme: light dark;
+
+  --color-paper: #f5f5f1;
+  --color-surface: #fff;
+  --color-ink: #161512;
+  --color-muted: #66645c;
+  --color-rule: #dddcd4;
+  --color-control: #a9a79e;
+  --color-stripe: #ecebe5;
+  --color-on-ink: #f5f5f1;
+  --color-on-tone: #161512;
+  --color-good: #86ea7a;
+  --color-fair: #ffd84a;
+  --color-poor: #ff8da6;
+  --color-warning-text: #8a5a00;
+
+  --font-text: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-data: 'DM Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --radius-control: 3px;
+  --content-width: 1120px;
+  --reading-width: 720px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: #141412;
+    --color-surface: #1d1d1a;
+    --color-ink: #efeee7;
+    --color-muted: #a3a197;
+    --color-rule: #33322d;
+    --color-control: #5d5b53;
+    --color-stripe: #1d1d1a;
+    --color-on-ink: #141412;
+    --color-warning-text: #ffd84a;
+  }
+}
+
+.tone-good {
+  --tone: var(--color-good);
+}
+
+.tone-fair {
+  --tone: var(--color-fair);
+}
+
+.tone-poor {
+  --tone: var(--color-poor);
+}
