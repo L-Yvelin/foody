@@ -2,18 +2,17 @@ import { useState } from 'preact/hooks'
 import { CategorySelect } from '../components/category-select'
 import { foodById, searchFoods } from '../../domain/catalog'
 import type { Food } from '../../domain/food'
-import { COURSES, mostUsedFoodIds, type Course } from '../../domain/meal'
+import { COURSES, type Course } from '../../domain/meal'
+import { foodShortcuts } from '../../domain/shortcuts'
 import { addFood, draftItems, foodUsage } from '../../state/store'
 
 const FREQUENT_FOODS = 6
 const SEARCH_RESULTS = 12
 
-function frequentFoods(): Food[] {
-  const present = new Set(draftItems.value.map((item) => item.foodId))
-  return mostUsedFoodIds(foodUsage.value)
-    .filter((foodId) => !present.has(foodId))
-    .flatMap((foodId) => foodById(foodId) ?? [])
-    .slice(0, FREQUENT_FOODS)
+function shortcutsTitle(chosenCount: number, shownCount: number): string {
+  if (chosenCount === 0) return 'Ingrédients courants'
+  if (chosenCount === shownCount) return 'Vos aliments les plus choisis'
+  return 'Vos aliments les plus choisis, puis des ingrédients courants'
 }
 
 export function FoodPicker() {
@@ -22,7 +21,14 @@ export function FoodPicker() {
   const [course, setCourse] = useState<Course>('main')
   const isFiltered = query.trim() !== '' || category !== ''
   const matches = isFiltered ? searchFoods(query, category) : []
-  const results = isFiltered ? matches.slice(0, SEARCH_RESULTS) : frequentFoods()
+  const shortcuts = foodShortcuts(
+    foodUsage.value,
+    new Set(draftItems.value.map((item) => item.foodId)),
+    FREQUENT_FOODS,
+  )
+  const results: Food[] = isFiltered
+    ? matches.slice(0, SEARCH_RESULTS)
+    : shortcuts.foodIds.flatMap((foodId) => foodById(foodId) ?? [])
   return (
     <section class="card picker">
       <h2>Ajouter un aliment</h2>
@@ -50,7 +56,9 @@ export function FoodPicker() {
           </button>
         ))}
       </div>
-      {!isFiltered && results.length > 0 && <p class="hint">Vos aliments les plus choisis</p>}
+      {!isFiltered && results.length > 0 && (
+        <p class="hint">{shortcutsTitle(shortcuts.chosenCount, results.length)}</p>
+      )}
       <div class="chip-list">
         {isFiltered && results.length === 0 && <span class="muted">Aucun résultat</span>}
         {results.map((food) => (
