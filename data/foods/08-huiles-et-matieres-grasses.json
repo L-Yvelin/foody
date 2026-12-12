@@ -1,16 +1,16 @@
 {
   "category": "Huiles et matières grasses",
   "foods": [
-    {"id": "huile-d-olive", "ciqualCode": 17270, "name": "Huile d'olive vierge extra", "portions": [{"label": "1 c.c.", "grams": 5}, {"label": "1 c.s.", "grams": 10}, 15]},
-    {"id": "huile-de-colza", "ciqualCode": 17130, "name": "Huile de colza", "portions": [{"label": "1 c.c.", "grams": 5}, {"label": "1 c.s.", "grams": 10}, 15]},
-    {"id": "huile-de-noix", "ciqualCode": 17220, "name": "Huile de noix", "portions": [{"label": "1 c.c.", "grams": 5}, {"label": "1 c.s.", "grams": 10}, 15]},
-    {"id": "huile-de-lin", "ciqualCode": 17180, "name": "Huile de lin", "portions": [{"label": "1 c.c.", "grams": 5}, {"label": "1 c.s.", "grams": 10}, 15]},
-    {"id": "huile-de-tournesol", "ciqualCode": 17440, "name": "Huile de tournesol", "portions": [{"label": "1 c.c.", "grams": 5}, {"label": "1 c.s.", "grams": 10}, 15]},
-    {"id": "huile-de-sesame", "ciqualCode": 17400, "name": "Huile de sésame", "portions": [{"label": "1 c.c.", "grams": 5}, {"label": "1 c.s.", "grams": 10}, 15]},
-    {"id": "huile-d-arachide", "ciqualCode": 17040, "name": "Huile d'arachide", "portions": [{"label": "1 c.c.", "grams": 5}, {"label": "1 c.s.", "grams": 10}, 15]},
-    {"id": "huile-de-pepins-de-raisin", "ciqualCode": 17350, "name": "Huile de pépins de raisin", "portions": [{"label": "1 c.c.", "grams": 5}, {"label": "1 c.s.", "grams": 10}, 15]},
-    {"id": "huile-de-soja", "ciqualCode": 17420, "name": "Huile de soja", "portions": [{"label": "1 c.c.", "grams": 5}, {"label": "1 c.s.", "grams": 10}, 15]},
-    {"id": "huile-de-coco", "ciqualCode": 16040, "name": "Huile de coco", "portions": [{"label": "1 c.c.", "grams": 5}, {"label": "1 c.s.", "grams": 10}, 15]},
-    {"id": "margarine", "name": "Margarine 80 % MG (composition américaine)", "portions": [{"label": "1 c.c.", "grams": 5}, 10, 20], "custom": {"source": "USDA FoodData Central, SR Legacy : « Margarine, regular, 80% fat, composite, tub, with salt » (FDC 172347)", "url": "https://fdc.nal.usda.gov/food-details/172347/nutrients", "per100g": {"energy": 713, "protein": 0.22, "carbs": 0.75, "sugars": 0, "fiber": 0, "fat": 80.2, "saturatedFat": 14.2, "linoleicAcid": 21, "alphaLinolenicAcid": 4.68, "salt": 1.6425, "calcium": 3, "iron": 0, "magnesium": 1, "potassium": 17, "zinc": 0, "vitaminA": 870, "folate": 1, "vitaminC": 0.1, "vitaminK1": 91.7, "vitaminB12": 0.08, "vitaminD": 0, "selenium": 0, "epaDha": 3}}}
+    {"id": "huile-d-olive", "number": 259, "ciqualCode": 17270, "name": "Huile d'olive vierge extra", "portions": [{"label": "1 c.c.", "grams": 5}, {"label": "1 c.s.", "grams": 10}, 15]},
+    {"id": "huile-de-colza", "number": 260, "ciqualCode": 17130, "name": "Huile de colza", "portions": [{"label": "1 c.c.", "grams": 5}, {"label": "1 c.s.", "grams": 10}, 15]},
+    {"id": "huile-de-noix", "number": 261, "ciqualCode": 17220, "name": "Huile de noix", "portions": [{"label": "1 c.c.", "grams": 5}, {"label": "1 c.s.", "grams": 10}, 15]},
+    {"id": "huile-de-lin", "number": 262, "ciqualCode": 17180, "name": "Huile de lin", "portions": [{"label": "1 c.c.", "grams": 5}, {"label": "1 c.s.", "grams": 10}, 15]},
+    {"id": "huile-de-tournesol", "number": 263, "ciqualCode": 17440, "name": "Huile de tournesol", "portions": [{"label": "1 c.c.", "grams": 5}, {"label": "1 c.s.", "grams": 10}, 15]},
+    {"id": "huile-de-sesame", "number": 264, "ciqualCode": 17400, "name": "Huile de sésame", "portions": [{"label": "1 c.c.", "grams": 5}, {"label": "1 c.s.", "grams": 10}, 15]},
+    {"id": "huile-d-arachide", "number": 265, "ciqualCode": 17040, "name": "Huile d'arachide", "portions": [{"label": "1 c.c.", "grams": 5}, {"label": "1 c.s.", "grams": 10}, 15]},
+    {"id": "huile-de-pepins-de-raisin", "number": 266, "ciqualCode": 17350, "name": "Huile de pépins de raisin", "portions": [{"label": "1 c.c.", "grams": 5}, {"label": "1 c.s.", "grams": 10}, 15]},
+    {"id": "huile-de-soja", "number": 267, "ciqualCode": 17420, "name": "Huile de soja", "portions": [{"label": "1 c.c.", "grams": 5}, {"label": "1 c.s.", "grams": 10}, 15]},
+    {"id": "huile-de-coco", "number": 268, "ciqualCode": 16040, "name": "Huile de coco", "portions": [{"label": "1 c.c.", "grams": 5}, {"label": "1 c.s.", "grams": 10}, 15]},
+    {"id": "margarine", "number": 269, "name": "Margarine 80 % MG (composition américaine)", "portions": [{"label": "1 c.c.", "grams": 5}, 10, 20], "custom": {"source": "USDA FoodData Central, SR Legacy : « Margarine, regular, 80% fat, composite, tub, with salt » (FDC 172347)", "url": "https://fdc.nal.usda.gov/food-details/172347/nutrients", "per100g": {"energy": 713, "protein": 0.22, "carbs": 0.75, "sugars": 0, "fiber": 0, "fat": 80.2, "saturatedFat": 14.2, "linoleicAcid": 21, "alphaLinolenicAcid": 4.68, "salt": 1.6425, "calcium": 3, "iron": 0, "magnesium": 1, "potassium": 17, "zinc": 0, "vitaminA": 870, "folate": 1, "vitaminC": 0.1, "vitaminK1": 91.7, "vitaminB12": 0.08, "vitaminD": 0, "selenium": 0, "epaDha": 3}}}
   ]
 }

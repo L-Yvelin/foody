@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { FOODS } from '../data/foods.generated'
 import { EXAMPLE_MEALS } from './example-meals'
-import { decodeSharedMeal, encodeSharedMeal, foodCode } from './share-link'
+import { decodeSharedMeal, encodeSharedMeal } from './share-link'
 
 const MEAL = {
-  name: 'Curry & riz du soir',
+  name: 'Curry & riz du soir, épicé',
   items: [
     { foodId: 'riz-complet-cuit', grams: 220 },
     { foodId: 'sel-iode', grams: 1.5 },
@@ -23,34 +23,50 @@ describe('shared meal link', () => {
     }
   })
 
-  it('uses only characters that survive in a pasted link', () => {
-    expect(encodeSharedMeal(MEAL)).toMatch(/^[A-Za-z0-9\-._~%=&]+$/)
+  it('restores every food of the catalog', () => {
+    for (const food of FOODS) {
+      const items = [{ foodId: food.id, grams: 100 }]
+      expect(decodeSharedMeal(encodeSharedMeal({ name: '', items }))?.items).toEqual(items)
+    }
   })
 
-  it('writes each food as a four-character code followed by its grams', () => {
-    const encoded = encodeSharedMeal({ name: ' ', items: [...MEAL.items, { foodId: 'tofu-nature', grams: 0 }] })
-    expect(encoded).toBe(
-      `m=${foodCode('riz-complet-cuit')}220~${foodCode('sel-iode')}1.5~${foodCode('banane')}120d`,
+  it('is a single unpadded base64url token', () => {
+    expect(encodeSharedMeal(MEAL)).toMatch(/^[A-Za-z0-9_-]+$/)
+  })
+
+  it('takes about five characters for each food', () => {
+    const [meal] = EXAMPLE_MEALS
+    if (!meal) throw new Error('no example meal')
+    expect(encodeSharedMeal({ name: '', items: meal.items }).length).toBeLessThan(meal.items.length * 6)
+  })
+
+  it('keeps a tenth of a gram and skips empty quantities', () => {
+    const items = [
+      { foodId: 'sel-iode', grams: 0.26 },
+      { foodId: 'tofu-nature', grams: 0 },
+    ]
+    expect(decodeSharedMeal(encodeSharedMeal({ name: '', items }))?.items).toEqual([
+      { foodId: 'sel-iode', grams: 0.3 },
+    ])
+  })
+
+  it('skips a food number that the catalog does not know', () => {
+    const unknownThenBanana = encodeSharedMeal({ name: '', items: [{ foodId: 'banane', grams: 80 }] })
+    const bytes = [...atob(unknownThenBanana.replaceAll('-', '+').replaceAll('_', '/'))].map((character) =>
+      character.charCodeAt(0),
     )
-    expect(encoded.length).toBeLessThan(30)
+    const withUnknown = btoa(String.fromCharCode(...bytes.slice(0, 2), 0xff, 0xff, 0x03, 0x10, ...bytes.slice(2)))
+    expect(decodeSharedMeal(withUnknown)?.items).toEqual([{ foodId: 'banane', grams: 80 }])
   })
 
-  it('drops unknown codes and malformed items', () => {
-    expect(decodeSharedMeal(`m=zzzz100~${foodCode('riz-complet-cuit')}abc~${foodCode('banane')}80`)).toEqual({
-      name: '',
-      items: [{ foodId: 'banane', grams: 80 }],
-    })
-  })
-
-  it('returns nothing when no known food is left', () => {
+  it('rejects what is not a meal', () => {
     expect(decodeSharedMeal('')).toBeNull()
-    expect(decodeSharedMeal('m=zzzz100')).toBeNull()
+    expect(decodeSharedMeal('pas du base64 !')).toBeNull()
+    expect(decodeSharedMeal('AAAA')).toBeNull()
+    expect(decodeSharedMeal(encodeSharedMeal({ name: 'vide', items: [] }))).toBeNull()
   })
 
-  it('gives every food of the catalog its own code', () => {
-    const idsByCode = new Map<string, string[]>()
-    for (const { id } of FOODS) idsByCode.set(foodCode(id), [...(idsByCode.get(foodCode(id)) ?? []), id])
-    const clashes = [...idsByCode.values()].filter((ids) => ids.length > 1)
-    expect(clashes).toEqual([])
+  it('relies on food numbers that are unique', () => {
+    expect(new Set(FOODS.map((food) => food.number)).size).toBe(FOODS.length)
   })
 })

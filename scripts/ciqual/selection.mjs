@@ -4,7 +4,7 @@ import { NUTRIENT_ORDER } from './nutrients.mjs'
 import { foodsDirectory } from './paths.mjs'
 
 const FILE_KEYS = ['category', 'foods']
-const COMMON_KEYS = ['id', 'name', 'portions']
+const COMMON_KEYS = ['id', 'number', 'name', 'portions']
 const ORIGIN_KEYS = ['ciqualCode', 'recipe', 'custom']
 const PORTION_KEYS = ['label', 'grams']
 const RECIPE_KEYS = ['ingredients', 'yieldGrams', 'source', 'url']
@@ -99,6 +99,9 @@ function foodProblems(food) {
   if (typeof food.id !== 'string' || !ID_PATTERN.test(food.id)) {
     problems.push('l’identifiant doit être en minuscules sans accents, séparé par des tirets')
   }
+  if (!Number.isInteger(food.number) || food.number < 1) {
+    problems.push('"number" doit être un entier positif, jamais porté par un autre aliment')
+  }
   if (!isText(food.name)) problems.push('le nom doit être un texte non vide')
   return [...problems, ...portionProblems(food.portions), ...originProblems(food)]
 }
@@ -127,7 +130,7 @@ export function readSelection() {
   const problems = []
   const categories = []
   const entries = []
-  const firstUse = { id: new Map(), ciqualCode: new Map(), name: new Map() }
+  const firstUse = { id: new Map(), number: new Map(), ciqualCode: new Map(), name: new Map() }
   for (const fileName of foodFileNames()) {
     const report = (problem) => problems.push(`data/foods/${fileName} : ${problem}`)
     const file = readFile(fileName)
@@ -152,6 +155,7 @@ export function readSelection() {
       }
       entries.push({
         id: food.id,
+        number: food.number,
         name: food.name,
         category: file.category,
         portions: food.portions.map((portion) =>
@@ -162,5 +166,6 @@ export function readSelection() {
       })
     })
   }
-  return { categories, entries, problems }
+  const nextNumber = Math.max(0, ...firstUse.number.keys()) + 1
+  return { categories, entries, problems, nextNumber }
 }

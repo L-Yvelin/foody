@@ -1,5 +1,5 @@
 import { signal } from '@preact/signals'
-import { decodeSharedMeal, type SharedMeal } from '../domain/share-link'
+import { SHARE_PARAMETER, decodeSharedMeal, type SharedMeal } from '../domain/share-link'
 import { hashQuery, routeHref } from './router'
 import { draftItems, draftName, replaceDraft } from './store'
 
@@ -11,7 +11,8 @@ function load(meal: SharedMeal): void {
 }
 
 function receiveFromAddress(): void {
-  const meal = decodeSharedMeal(hashQuery(location.hash))
+  const token = new URLSearchParams(hashQuery(location.hash)).get(SHARE_PARAMETER)
+  const meal = token === null ? null : decodeSharedMeal(token)
   if (!meal) return
   history.replaceState(null, '', routeHref('repas'))
   scrollTo(0, 0)

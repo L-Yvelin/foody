@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks'
 import { foodById } from '../../domain/catalog'
 import { foodAmounts, type Food } from '../../domain/food'
 import { itemShares } from '../../domain/meal'
-import { encodeSharedMeal } from '../../domain/share-link'
+import { SHARE_PARAMETER, encodeSharedMeal } from '../../domain/share-link'
 import { NUTRIENTS, type NutrientAmounts, type NutrientValues } from '../../domain/nutrients'
 import {
   scoreTone,
@@ -291,7 +291,7 @@ export function MealScore() {
       name,
       items: draftItems.value,
       assessment: draftAssessment.value,
-      link: `${location.origin}${location.pathname}${routeHref('repas')}?${encodeSharedMeal({ name, items: draftItems.value })}`,
+      link: `${location.origin}${location.pathname}${routeHref('repas')}?${SHARE_PARAMETER}=${encodeSharedMeal({ name, items: draftItems.value })}`,
     })
     try {
       await navigator.clipboard.writeText(text)

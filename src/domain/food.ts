@@ -37,6 +37,7 @@ export type FoodSource = CiqualSource | RecipeSource | CustomSource
 
 export interface Food {
   id: string
+  number: number
   name: string
   category: string
   source: FoodSource

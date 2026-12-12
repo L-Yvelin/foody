@@ -1,58 +1,116 @@
 import { FOODS } from '../data/foods.generated'
+import { foodById } from './catalog'
 import { itemCourse, type MealItem } from './meal'
 
-const ITEM_SEPARATOR = '~'
-const DESSERT_MARK = 'd'
-const CODE_LENGTH = 4
-const CODE_RADIX = 36
-const ITEM_PATTERN = /^([0-9a-z]{4})(\d+(?:\.\d+)?)(d?)$/
+const FORMAT_VERSION = 1
+const GRAM_PRECISION = 10
 const MAXIMUM_ITEMS = 60
 const MAXIMUM_NAME_LENGTH = 80
-const FNV_OFFSET_BASIS = 0x811c9dc5
-const FNV_PRIME = 0x01000193
+const VARINT_PAYLOAD_BITS = 7
+const VARINT_CONTINUATION = 0x80
+const VARINT_PAYLOAD_MASK = 0x7f
+const MAXIMUM_VARINT_BYTES = 5
+
+export const SHARE_PARAMETER = 'r'
 
 export interface SharedMeal {
   name: string
   items: MealItem[]
 }
 
-export function foodCode(foodId: string): string {
-  let hash = FNV_OFFSET_BASIS
-  for (let index = 0; index < foodId.length; index++) {
-    hash = Math.imul(hash ^ foodId.charCodeAt(index), FNV_PRIME) >>> 0
+const FOOD_ID_BY_NUMBER = new Map(FOODS.map((food) => [food.number, food.id]))
+
+function pushVarint(bytes: number[], value: number): void {
+  let rest = value
+  while (rest > VARINT_PAYLOAD_MASK) {
+    bytes.push((rest & VARINT_PAYLOAD_MASK) | VARINT_CONTINUATION)
+    rest = Math.floor(rest / 2 ** VARINT_PAYLOAD_BITS)
   }
-  return (hash % CODE_RADIX ** CODE_LENGTH).toString(CODE_RADIX).padStart(CODE_LENGTH, '0')
+  bytes.push(rest)
 }
 
-const FOOD_ID_BY_CODE = new Map(FOODS.map((food) => [foodCode(food.id), food.id]))
+function toBase64Url(bytes: readonly number[]): string {
+  return btoa(String.fromCharCode(...bytes))
+    .replaceAll('+', '-')
+    .replaceAll('/', '_')
+    .replace(/=+$/, '')
+}
+
+function fromBase64Url(text: string): Uint8Array | null {
+  try {
+    const binary = atob(text.replaceAll('-', '+').replaceAll('_', '/'))
+    return Uint8Array.from(binary, (character) => character.charCodeAt(0))
+  } catch {
+    return null
+  }
+}
 
 export function encodeSharedMeal({ name, items }: SharedMeal): string {
-  const meal = items
-    .filter((item) => item.grams > 0)
-    .map(
-      (item) =>
-        `${foodCode(item.foodId)}${item.grams}${itemCourse(item) === 'dessert' ? DESSERT_MARK : ''}`,
-    )
-    .join(ITEM_SEPARATOR)
-  const title = name.trim()
-  return title ? `n=${encodeURIComponent(title)}&m=${meal}` : `m=${meal}`
+  const title = new TextEncoder().encode(name.trim().slice(0, MAXIMUM_NAME_LENGTH))
+  const bytes = [FORMAT_VERSION]
+  pushVarint(bytes, title.length)
+  bytes.push(...title)
+  for (const item of items.slice(0, MAXIMUM_ITEMS)) {
+    const food = foodById(item.foodId)
+    const tenths = Math.round(item.grams * GRAM_PRECISION)
+    if (!food || tenths <= 0) continue
+    pushVarint(bytes, food.number)
+    pushVarint(bytes, tenths * 2 + (itemCourse(item) === 'dessert' ? 1 : 0))
+  }
+  return toBase64Url(bytes)
 }
 
-function decodeItem(text: string): MealItem | null {
-  const [, code, grams, dessert] = ITEM_PATTERN.exec(text) ?? []
-  const foodId = code && FOOD_ID_BY_CODE.get(code)
-  if (!foodId || !grams) return null
-  const item = { foodId, grams: Number(grams) }
-  return dessert ? { ...item, course: 'dessert' } : item
+class Reader {
+  private position = 0
+
+  constructor(private readonly bytes: Uint8Array) {}
+
+  get isAtEnd(): boolean {
+    return this.position >= this.bytes.length
+  }
+
+  byte(): number | null {
+    return this.bytes[this.position++] ?? null
+  }
+
+  varint(): number | null {
+    let value = 0
+    for (let index = 0; index < MAXIMUM_VARINT_BYTES; index++) {
+      const byte = this.byte()
+      if (byte === null) return null
+      value += (byte & VARINT_PAYLOAD_MASK) * 2 ** (VARINT_PAYLOAD_BITS * index)
+      if ((byte & VARINT_CONTINUATION) === 0) return value
+    }
+    return null
+  }
+
+  text(length: number): string | null {
+    const end = this.position + length
+    if (end > this.bytes.length) return null
+    const text = new TextDecoder().decode(this.bytes.subarray(this.position, end))
+    this.position = end
+    return text
+  }
 }
 
-export function decodeSharedMeal(query: string): SharedMeal | null {
-  const parameters = new URLSearchParams(query)
-  const items = (parameters.get('m') ?? '')
-    .split(ITEM_SEPARATOR)
-    .slice(0, MAXIMUM_ITEMS)
-    .map(decodeItem)
-    .filter((item) => item !== null)
+export function decodeSharedMeal(token: string): SharedMeal | null {
+  const bytes = fromBase64Url(token)
+  if (!bytes) return null
+  const reader = new Reader(bytes)
+  if (reader.byte() !== FORMAT_VERSION) return null
+  const nameLength = reader.varint()
+  const name = nameLength === null ? null : reader.text(nameLength)
+  if (name === null) return null
+  const items: MealItem[] = []
+  while (!reader.isAtEnd && items.length < MAXIMUM_ITEMS) {
+    const number = reader.varint()
+    const quantity = reader.varint()
+    if (number === null || quantity === null) break
+    const foodId = FOOD_ID_BY_NUMBER.get(number)
+    const grams = Math.floor(quantity / 2) / GRAM_PRECISION
+    if (!foodId || grams <= 0) continue
+    items.push(quantity % 2 === 1 ? { foodId, grams, course: 'dessert' } : { foodId, grams })
+  }
   if (items.length === 0) return null
-  return { name: (parameters.get('n') ?? '').trim().slice(0, MAXIMUM_NAME_LENGTH), items }
+  return { name: name.trim().slice(0, MAXIMUM_NAME_LENGTH), items }
 }
