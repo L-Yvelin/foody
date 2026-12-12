@@ -5,7 +5,7 @@ import { usualPortion } from '../domain/food'
 import type { Course, MealItem, SavedMeal } from '../domain/meal'
 import { assessMeal } from '../domain/scoring'
 import { DEFAULT_SETTINGS, type Settings } from '../domain/settings'
-import { suggestAdditions } from '../domain/suggestions'
+import { suggestImprovements } from '../domain/suggestions'
 import { DEFAULT_THEME, type Theme } from '../domain/theme'
 import { parseBackup, serializeBackup } from '../storage/backup'
 import {
@@ -37,7 +37,7 @@ effect(() => writeStored('draft', draftItems.value))
 effect(() => writeStored('meals', savedMeals.value))
 
 export const draftAssessment = computed(() => assessMeal(draftItems.value, settings.value))
-export const draftSuggestions = computed(() => suggestAdditions(draftItems.value, settings.value))
+export const draftSuggestions = computed(() => suggestImprovements(draftItems.value, settings.value))
 
 export function addFood(foodId: string, grams?: number, course: Course = 'main'): void {
   const food = foodById(foodId)

@@ -296,8 +296,12 @@ function ScoreSection() {
         <li>Score = adéquation × modération × 100.</li>
       </ol>
       <p>
-        Les suggestions classent les aliments absents du repas selon le gain de score obtenu en
-        ajoutant leur portion usuelle.
+        Les suggestions essaient deux sortes de changements sur le repas saisi : ajouter un aliment
+        absent, à celle de ses portions qui rapporte le plus, et modifier la quantité d'un aliment
+        présent, à la hausse comme à la baisse. Chaque piste est notée par le gain de score
+        obtenu, puis rangée sous le repère qu'elle améliore le plus, qu'il s'agisse d'un manque ou
+        d'un plafond dépassé. Les repères sont présentés du gain le plus fort au plus faible ; un
+        repère qu'aucune piste n'améliore en premier n'apparaît pas.
       </p>
       <h3>Choix de conception</h3>
       <p>
