@@ -86,7 +86,8 @@ export function FoodsView() {
           table Ciqual {FOOD_TABLE.version.slice(0, 4)}
         </a>{' '}
         de l'Anses. « n.d. » : valeur absente de la source ; « &lt; x » : sous le seuil de quantification. Les règles de conversion sont décrites
-        dans <a href={routeHref('methode')}>Méthode et sources</a>.
+        dans <a href={routeHref('methode')}>Méthode et sources</a>. L'état entre parenthèses est celui dans lequel peser
+        l'aliment : « sec » ou « cru » avant cuisson, « cuit » dans l'assiette.
       </p>
       <p class="muted">
         {foods.length === 0

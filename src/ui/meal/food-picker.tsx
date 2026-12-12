@@ -73,6 +73,12 @@ export function FoodPicker() {
       ) : (
         <p class="hint">Tapez un nom ou choisissez une catégorie pour chercher parmi tous les aliments.</p>
       )}
+      {isFiltered && results.length > 0 && (
+        <p class="hint">
+          Entre parenthèses, l'état dans lequel peser l'aliment : « sec » ou « cru » avant
+          cuisson, « cuit » dans l'assiette. Pour un aliment mangé cuit, préférez « cuit ».
+        </p>
+      )}
     </section>
   )
 }

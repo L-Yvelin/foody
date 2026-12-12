@@ -138,8 +138,15 @@ function FoodDataSection() {
           en grammes à partir de l'énergie journalière visée.
         </li>
         <li>
-          <b>Cru ou cuit</b> : chaque valeur vaut pour l'état indiqué dans le nom de l'aliment, qui
-          est celui dans lequel il faut le peser.
+          <b>Sec, cru ou cuit</b> : chaque valeur vaut pour l'état indiqué dans le nom de
+          l'aliment, qui est celui dans lequel il faut le peser. « Sec » désigne un aliment de
+          placard pesé avant cuisson (riz, pâtes, lentilles), « cru » un aliment frais non cuit,
+          « cuit » l'aliment tel qu'il est dans l'assiette. Pour un aliment mangé cuit, la ligne
+          « cuit » est la plus fidèle. La ligne « sec » ou « cru » reste utilisable quand on pèse
+          avant cuisson, mais elle ne déduit pas ce que la cuisson détruit ou laisse dans l'eau :
+          dans la table Ciqual, 100 g de brocoli passent de 91 mg de vitamine C crus à 18 mg cuits
+          à l'eau, et de 321 à 90 mg de potassium. L'écart est moindre quand le liquide de cuisson
+          est consommé, comme dans une sauce ou une soupe.
         </li>
         <li>
           <b>Portions proposées</b> : simples raccourcis de saisie, sans valeur de recommandation.
