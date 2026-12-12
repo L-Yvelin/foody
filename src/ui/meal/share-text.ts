@@ -9,7 +9,7 @@ interface SharedMeal {
   name: string
   items: readonly MealItem[]
   assessment: MealAssessment
-  siteUrl: string
+  link: string
 }
 
 function ingredientLine(item: MealItem): string {
@@ -21,7 +21,7 @@ function courseLines(items: readonly MealItem[], course: Course): string[] {
   return own.length === 0 ? [] : [`${COURSES[course]} :`, ...own.map(ingredientLine)]
 }
 
-export function mealShareText({ name, items, assessment, siteUrl }: SharedMeal): string {
+export function mealShareText({ name, items, assessment, link }: SharedMeal): string {
   const title = name.trim() || DEFAULT_SHARED_MEAL_NAME
   const served = items.filter((item) => item.grams > 0)
   const ingredients = hasDessert(served)
@@ -33,6 +33,6 @@ export function mealShareText({ name, items, assessment, siteUrl }: SharedMeal):
     '',
     ...ingredients,
     '',
-    siteUrl,
+    link,
   ].join('\n')
 }

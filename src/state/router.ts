@@ -17,8 +17,12 @@ export function routeHref(route: RouteId): string {
 }
 
 function routeFromHash(hash: string): RouteId {
-  const id = hash.replace(/^#\/?/, '')
+  const id = hash.replace(/^#\/?/, '').split('?')[0]
   return ROUTES.find((route) => route.id === id)?.id ?? DEFAULT_ROUTE
+}
+
+export function hashQuery(hash: string): string {
+  return hash.split('?')[1] ?? ''
 }
 
 export const currentRoute = signal<RouteId>(routeFromHash(location.hash))

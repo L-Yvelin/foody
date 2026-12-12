@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks'
 import { foodById } from '../../domain/catalog'
 import { foodAmounts, type Food } from '../../domain/food'
 import { itemShares } from '../../domain/meal'
+import { encodeSharedMeal } from '../../domain/share-link'
 import { NUTRIENTS, type NutrientAmounts, type NutrientValues } from '../../domain/nutrients'
 import {
   scoreTone,
@@ -16,6 +17,7 @@ import {
   clearDraft,
   draftAssessment,
   draftItems,
+  draftName,
   highlightedItemIndex,
   pinnedItemIndex,
   saveDraft,
@@ -271,7 +273,7 @@ const COPY_LABELS: Record<CopyStatus, string> = {
 const COPY_STATUS_DURATION_MS = 2500
 
 export function MealScore() {
-  const [name, setName] = useState('')
+  const name = draftName.value
   const [copyStatus, setCopyStatus] = useState<CopyStatus>('idle')
   const hasItems = draftItems.value.length > 0
   const highlight = currentHighlight()
@@ -289,7 +291,7 @@ export function MealScore() {
       name,
       items: draftItems.value,
       assessment: draftAssessment.value,
-      siteUrl: location.origin + location.pathname,
+      link: `${location.origin}${location.pathname}${routeHref('repas')}?${encodeSharedMeal({ name, items: draftItems.value })}`,
     })
     try {
       await navigator.clipboard.writeText(text)
@@ -301,7 +303,7 @@ export function MealScore() {
   }
   const save = () => {
     if (!saveDraft(name)) return
-    setName('')
+    draftName.value = ''
     navigate('historique')
   }
   return (
@@ -314,7 +316,9 @@ export function MealScore() {
             placeholder="Nom du repas (optionnel)"
             aria-label="Nom du repas"
             value={name}
-            onInput={(event) => setName(event.currentTarget.value)}
+            onInput={(event) => {
+              draftName.value = event.currentTarget.value
+            }}
           />
           <button type="button" class="button" disabled={!hasItems} onClick={save}>
             Enregistrer

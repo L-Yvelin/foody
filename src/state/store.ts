@@ -36,6 +36,7 @@ effect(() => writeStored('setup', setupDone.value))
 effect(() => writeStored('draft', draftItems.value))
 effect(() => writeStored('meals', savedMeals.value))
 
+export const draftName = signal('')
 export const hoveredItemIndex = signal<number | null>(null)
 export const pinnedItemIndex = signal<number | null>(null)
 export const highlightedItemIndex = computed(() => pinnedItemIndex.value ?? hoveredItemIndex.value)
@@ -76,6 +77,11 @@ export function setItemGrams(index: number, grams: number): void {
 export function removeItem(index: number): void {
   releaseHighlight()
   draftItems.value = draftItems.value.filter((_, position) => position !== index)
+}
+
+export function replaceDraft(items: readonly MealItem[]): void {
+  releaseHighlight()
+  draftItems.value = items.map((item) => ({ ...item }))
 }
 
 export function clearDraft(): void {

@@ -11,7 +11,7 @@ const ITEMS = [
 
 function shared(name: string): string[] {
   const assessment = assessMeal(ITEMS, DEFAULT_SETTINGS)
-  return mealShareText({ name, items: ITEMS, assessment, siteUrl: 'https://example.test/' }).split('\n')
+  return mealShareText({ name, items: ITEMS, assessment, link: 'https://example.test/' }).split('\n')
 }
 
 describe('mealShareText', () => {
@@ -34,12 +34,12 @@ describe('mealShareText', () => {
   it('lists the dessert under its own heading', () => {
     const items = [...ITEMS, { foodId: 'banane', grams: 120, course: 'dessert' as const }]
     const assessment = assessMeal(items, DEFAULT_SETTINGS)
-    const lines = mealShareText({ name: '', items, assessment, siteUrl: '' }).split('\n')
+    const lines = mealShareText({ name: '', items, assessment, link: '' }).split('\n')
     expect(lines.indexOf('Plat :')).toBeLessThan(lines.indexOf('- Riz complet (cuit) : 220 g'))
     expect(lines.indexOf('Dessert :') + 1).toBe(lines.indexOf('- Banane : 120 g'))
   })
 
-  it('ends with the site address', () => {
+  it('ends with the link', () => {
     expect(shared('').at(-1)).toBe('https://example.test/')
   })
 })
