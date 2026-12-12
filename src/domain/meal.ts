@@ -37,6 +37,19 @@ export function mostUsedFoodIds(meals: readonly SavedMeal[]): string[] {
   return [...uses.entries()].sort(([, first], [, second]) => second - first).map(([foodId]) => foodId)
 }
 
+export function itemShares(items: readonly MealItem[], index: number): NutrientAmounts {
+  const shares = emptyNutrientAmounts()
+  const own = items[index]
+  if (!own) return shares
+  for (const key of NUTRIENT_KEYS) {
+    const amountOf = (item: MealItem): number =>
+      ((foodById(item.foodId)?.per100g[key] ?? 0) * Math.max(0, item.grams)) / 100
+    const total = items.reduce((sum, item) => sum + amountOf(item), 0)
+    shares[key] = total > 0 ? amountOf(own) / total : 0
+  }
+  return shares
+}
+
 export type MissingData = Partial<Record<NutrientKey, string[]>>
 
 export interface MealNutrition {

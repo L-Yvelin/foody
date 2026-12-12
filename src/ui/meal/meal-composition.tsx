@@ -5,6 +5,7 @@ import { formatNumber } from '../../format'
 import {
   draftAssessment,
   draftItems,
+  highlightedItemIndex,
   removeItem,
   setItemCourse,
   setItemGrams,
@@ -21,7 +22,14 @@ function ItemRow({ item, index }: { item: MealItem; index: number }) {
       <div class="list-row-header">
         <span class="list-row-title">
           <b>{food.name}</b>
-          <FoodContribution food={food} grams={item.grams} assessment={draftAssessment.value} />
+          <FoodContribution
+            food={food}
+            grams={item.grams}
+            assessment={draftAssessment.value}
+            onToggle={(open) => {
+              highlightedItemIndex.value = open ? index : null
+            }}
+          />
         </span>
         <span class="list-row-actions">
           <button

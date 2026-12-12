@@ -4,11 +4,17 @@ import { useEffect, useRef, useState } from 'preact/hooks'
 interface InfoTipProps {
   label: string
   children: ComponentChildren
+  onToggle?: (open: boolean) => void
 }
 
-export function InfoTip({ label, children }: InfoTipProps) {
+export function InfoTip({ label, children, onToggle }: InfoTipProps) {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    if (!open) return
+    onToggle?.(true)
+    return () => onToggle?.(false)
+  }, [open])
   useEffect(() => {
     if (!open) return
     const closeFromOutside = (event: PointerEvent) => {

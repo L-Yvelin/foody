@@ -15,9 +15,10 @@ interface FoodContributionProps {
   food: Food
   grams: number
   assessment: MealAssessment
+  onToggle?: (open: boolean) => void
 }
 
-export function FoodContribution({ food, grams, assessment }: FoodContributionProps) {
+export function FoodContribution({ food, grams, assessment, onToggle }: FoodContributionProps) {
   const amounts = foodAmounts(food, grams)
   const rows = NUTRIENT_KEYS.flatMap((nutrient) => {
     const amount = amounts[nutrient]
@@ -26,7 +27,7 @@ export function FoodContribution({ food, grams, assessment }: FoodContributionPr
     return [{ nutrient, amount, share: reference ? (amount / reference) * 100 : null }]
   })
   return (
-    <InfoTip label={`Apports de ${food.name} pour ${formatDecimal(grams)} g`}>
+    <InfoTip label={`Apports de ${food.name} pour ${formatDecimal(grams)} g`} onToggle={onToggle}>
       <b>Apports de {formatDecimal(grams)} g</b>
       <p class="hint">Le pourcentage est la part du repère du repas.</p>
       {rows.length === 0 ? (

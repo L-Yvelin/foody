@@ -1,6 +1,8 @@
 import { useState } from 'preact/hooks'
 import { foodById } from '../../domain/catalog'
-import { NUTRIENTS } from '../../domain/nutrients'
+import { foodAmounts, type Food } from '../../domain/food'
+import { itemShares } from '../../domain/meal'
+import { NUTRIENTS, type NutrientAmounts, type NutrientValues } from '../../domain/nutrients'
 import {
   scoreTone,
   type MealAssessment,
@@ -8,9 +10,15 @@ import {
   type ScoreTone,
 } from '../../domain/scoring'
 import type { Target } from '../../domain/target'
-import { formatNumber } from '../../format'
+import { formatDecimal, formatNumber } from '../../format'
 import { navigate, routeHref } from '../../state/router'
-import { clearDraft, draftAssessment, draftItems, saveDraft } from '../../state/store'
+import {
+  clearDraft,
+  draftAssessment,
+  draftItems,
+  highlightedItemIndex,
+  saveDraft,
+} from '../../state/store'
 import { ReferenceTag } from '../components/reference-tag'
 import { mealShareText } from './share-text'
 
@@ -30,8 +38,35 @@ function missingText(foodIds: readonly string[]): string {
   return `Valeur absente de la source pour : ${names}. Le total affiché est un minimum.`
 }
 
-function NutrientRow({ result }: { result: NutrientResult }) {
+interface Highlight {
+  food: Food
+  grams: number
+  amounts: NutrientValues
+  shares: NutrientAmounts
+}
+
+function currentHighlight(): Highlight | null {
+  const index = highlightedItemIndex.value
+  const item = index === null ? undefined : draftItems.value[index]
+  const food = item && foodById(item.foodId)
+  if (index === null || !item || !food) return null
+  return {
+    food,
+    grams: item.grams,
+    amounts: foodAmounts(food, item.grams),
+    shares: itemShares(draftItems.value, index),
+  }
+}
+
+interface NutrientRowProps {
+  result: NutrientResult
+  highlight: Highlight | null
+}
+
+function NutrientRow({ result, highlight }: NutrientRowProps) {
   const { label, unit } = NUTRIENTS[result.nutrient]
+  const ownAmount = highlight?.amounts[result.nutrient] ?? null
+  const ownShare = highlight?.shares[result.nutrient] ?? 0
   const percent = result.score * 100
   const incomplete = result.missingFoodIds.length > 0 && !result.coveredElsewhere
   const shownUnit = result.measure === 'energyShare' ? "% de l'énergie" : unit
@@ -49,19 +84,33 @@ function NutrientRow({ result }: { result: NutrientResult }) {
       <span class="nutrient-row-value">
         {formatNumber(result.actual)} {shownUnit}
       </span>
-      <span class="nutrient-row-target">
-        {result.coveredElsewhere ? 'couvert par ailleurs' : targetText(result.target)}
-      </span>
+      {highlight ? (
+        <span class="nutrient-row-target nutrient-row-own">
+          {ownAmount === null ? 'n.d.' : `${formatNumber(ownAmount)} ${unit}`}
+        </span>
+      ) : (
+        <span class="nutrient-row-target">
+          {result.coveredElsewhere ? 'couvert par ailleurs' : targetText(result.target)}
+        </span>
+      )}
       {!result.coveredElsewhere && (
         <div class="meter">
           <div class="meter-fill" style={{ width: `${percent}%` }} />
+          <div class="meter-share" style={{ width: `${percent * ownShare}%` }} />
         </div>
       )}
     </div>
   )
 }
 
-function NutrientGroup({ title, hint, results }: { title: string; hint: string; results: NutrientResult[] }) {
+interface NutrientGroupProps {
+  title: string
+  hint: string
+  results: NutrientResult[]
+  highlight: Highlight | null
+}
+
+function NutrientGroup({ title, hint, results, highlight }: NutrientGroupProps) {
   if (results.length === 0) return null
   return (
     <>
@@ -70,7 +119,7 @@ function NutrientGroup({ title, hint, results }: { title: string; hint: string; 
       </h3>
       <div class="nutrient-list">
         {results.map((result) => (
-          <NutrientRow key={result.nutrient} result={result} />
+          <NutrientRow key={result.nutrient} result={result} highlight={highlight} />
         ))}
       </div>
     </>
@@ -87,7 +136,12 @@ const SCORE_VERDICTS: Record<ScoreTone, string> = {
   poor: 'Faible',
 }
 
-function ScoreHead({ assessment }: { assessment: MealAssessment }) {
+interface ScorePartProps {
+  assessment: MealAssessment
+  highlight: Highlight | null
+}
+
+function ScoreHead({ assessment, highlight }: ScorePartProps) {
   const score = Math.round(assessment.score)
   const tone = scoreTone(score)
   return (
@@ -98,10 +152,17 @@ function ScoreHead({ assessment }: { assessment: MealAssessment }) {
       </p>
       <div class="label-summary">
         <b class="label-verdict">{SCORE_VERDICTS[tone]}</b>
-        <ul class="label-facts">
-          <li title="Repères à atteindre">Adéquation {percentage(assessment.adequacy)}/100</li>
-          <li title="Plafonds à respecter">Modération {percentage(assessment.moderation)}/100</li>
-        </ul>
+        {highlight ? (
+          <ul class="label-facts">
+            <li class="label-focus">{highlight.food.name}</li>
+            <li>part de {formatDecimal(highlight.grams)} g en surbrillance</li>
+          </ul>
+        ) : (
+          <ul class="label-facts">
+            <li title="Repères à atteindre">Adéquation {percentage(assessment.adequacy)}/100</li>
+            <li title="Plafonds à respecter">Modération {percentage(assessment.moderation)}/100</li>
+          </ul>
+        )}
       </div>
     </header>
   )
@@ -123,7 +184,7 @@ function EmptyHead() {
   )
 }
 
-function ScoreDetails({ assessment }: { assessment: MealAssessment }) {
+function ScoreDetails({ assessment, highlight }: ScorePartProps) {
   const { nutrients } = assessment
   const incompleteCount = nutrients.filter(
     (result) => result.missingFoodIds.length > 0 && !result.coveredElsewhere,
@@ -164,16 +225,19 @@ function ScoreDetails({ assessment }: { assessment: MealAssessment }) {
       <NutrientGroup
         title="À atteindre"
         hint="comptent dans l'adéquation"
+        highlight={highlight}
         results={nutrients.filter((result) => result.target.kind === 'atLeast')}
       />
       <NutrientGroup
         title="À équilibrer"
         hint="minimum dans l'adéquation, maximum dans la modération"
+        highlight={highlight}
         results={nutrients.filter((result) => result.target.kind === 'between')}
       />
       <NutrientGroup
         title="À limiter"
         hint="comptent dans la modération"
+        highlight={highlight}
         results={nutrients.filter((result) => result.target.kind === 'atMost')}
       />
     </>
@@ -194,6 +258,7 @@ export function MealScore() {
   const [name, setName] = useState('')
   const [copyStatus, setCopyStatus] = useState<CopyStatus>('idle')
   const hasItems = draftItems.value.length > 0
+  const highlight = currentHighlight()
   const copy = async () => {
     const text = mealShareText({
       name,
@@ -215,10 +280,10 @@ export function MealScore() {
     navigate('historique')
   }
   return (
-    <section class="label" aria-label="Score du repas">
-      {hasItems ? <ScoreHead assessment={draftAssessment.value} /> : <EmptyHead />}
+    <section class={`label${highlight ? ' label-highlighting' : ''}`} aria-label="Score du repas">
+      {hasItems ? <ScoreHead assessment={draftAssessment.value} highlight={highlight} /> : <EmptyHead />}
       <div class="label-body">
-        {hasItems && <ScoreDetails assessment={draftAssessment.value} />}
+        {hasItems && <ScoreDetails assessment={draftAssessment.value} highlight={highlight} />}
         <div class="toolbar toolbar-spaced">
           <input
             placeholder="Nom du repas (optionnel)"

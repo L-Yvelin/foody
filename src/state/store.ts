@@ -36,6 +36,8 @@ effect(() => writeStored('setup', setupDone.value))
 effect(() => writeStored('draft', draftItems.value))
 effect(() => writeStored('meals', savedMeals.value))
 
+export const highlightedItemIndex = signal<number | null>(null)
+
 export const draftAssessment = computed(() => assessMeal(draftItems.value, settings.value))
 export const draftSuggestions = computed(() => suggestImprovements(draftItems.value, settings.value))
 
