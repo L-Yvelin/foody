@@ -16,9 +16,18 @@ interface FoodContributionProps {
   grams: number
   assessment: MealAssessment
   onToggle?: (open: boolean) => void
+  onPress?: () => void
+  pressed?: boolean
 }
 
-export function FoodContribution({ food, grams, assessment, onToggle }: FoodContributionProps) {
+export function FoodContribution({
+  food,
+  grams,
+  assessment,
+  onToggle,
+  onPress,
+  pressed,
+}: FoodContributionProps) {
   const amounts = foodAmounts(food, grams)
   const rows = NUTRIENT_KEYS.flatMap((nutrient) => {
     const amount = amounts[nutrient]
@@ -27,7 +36,13 @@ export function FoodContribution({ food, grams, assessment, onToggle }: FoodCont
     return [{ nutrient, amount, share: reference ? (amount / reference) * 100 : null }]
   })
   return (
-    <InfoTip label={`Apports de ${food.name} pour ${formatDecimal(grams)} g`} onToggle={onToggle}>
+    <InfoTip
+      label={`Apports de ${food.name} pour ${formatDecimal(grams)} g`}
+      title="Survoler pour voir sa part sur l'étiquette, cliquer pour la garder affichée"
+      onToggle={onToggle}
+      onPress={onPress}
+      pressed={pressed}
+    >
       <b>Apports de {formatDecimal(grams)} g</b>
       <p class="hint">Le pourcentage est la part du repère du repas.</p>
       {rows.length === 0 ? (

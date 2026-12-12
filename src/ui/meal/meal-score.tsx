@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks'
+import { useEffect, useState } from 'preact/hooks'
 import { foodById } from '../../domain/catalog'
 import { foodAmounts, type Food } from '../../domain/food'
 import { itemShares } from '../../domain/meal'
@@ -17,6 +17,7 @@ import {
   draftAssessment,
   draftItems,
   highlightedItemIndex,
+  pinnedItemIndex,
   saveDraft,
 } from '../../state/store'
 import { ReferenceTag } from '../components/reference-tag'
@@ -155,7 +156,22 @@ function ScoreHead({ assessment, highlight }: ScorePartProps) {
         {highlight ? (
           <ul class="label-facts">
             <li class="label-focus">{highlight.food.name}</li>
-            <li>part de {formatDecimal(highlight.grams)} g en surbrillance</li>
+            <li>
+              part de {formatDecimal(highlight.grams)} g ·{' '}
+              {pinnedItemIndex.value === null ? (
+                'cliquer sur i pour garder'
+              ) : (
+                <button
+                  type="button"
+                  class="label-release"
+                  onClick={() => {
+                    pinnedItemIndex.value = null
+                  }}
+                >
+                  retirer ✕ (Échap)
+                </button>
+              )}
+            </li>
           </ul>
         ) : (
           <ul class="label-facts">
@@ -259,6 +275,15 @@ export function MealScore() {
   const [copyStatus, setCopyStatus] = useState<CopyStatus>('idle')
   const hasItems = draftItems.value.length > 0
   const highlight = currentHighlight()
+  const isPinned = pinnedItemIndex.value !== null
+  useEffect(() => {
+    if (!isPinned) return
+    const releaseOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') pinnedItemIndex.value = null
+    }
+    addEventListener('keydown', releaseOnEscape)
+    return () => removeEventListener('keydown', releaseOnEscape)
+  }, [isPinned])
   const copy = async () => {
     const text = mealShareText({
       name,

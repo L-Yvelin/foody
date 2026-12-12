@@ -260,6 +260,21 @@ h2 + .course-title {
   border-color: var(--color-ink);
 }
 
+.info-tip-button[aria-pressed='true'] {
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+  border-color: var(--color-ink);
+}
+
+.label-release {
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .info-tip-panel {
   position: absolute;
   top: calc(100% + 6px);

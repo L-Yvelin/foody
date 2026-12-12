@@ -5,13 +5,17 @@ import { formatNumber } from '../../format'
 import {
   draftAssessment,
   draftItems,
-  highlightedItemIndex,
+  hoveredItemIndex,
+  pinnedItemIndex,
   removeItem,
   setItemCourse,
   setItemGrams,
+  togglePinnedItem,
 } from '../../state/store'
 import { NumberField } from '../components/number-field'
 import { FoodContribution } from './food-contribution'
+
+const SIDE_BY_SIDE_LAYOUT = '(min-width: 901px)'
 
 function ItemRow({ item, index }: { item: MealItem; index: number }) {
   const food = foodById(item.foodId)
@@ -26,8 +30,12 @@ function ItemRow({ item, index }: { item: MealItem; index: number }) {
             food={food}
             grams={item.grams}
             assessment={draftAssessment.value}
+            pressed={pinnedItemIndex.value === index}
+            onPress={() => {
+              if (matchMedia(SIDE_BY_SIDE_LAYOUT).matches) togglePinnedItem(index)
+            }}
             onToggle={(open) => {
-              highlightedItemIndex.value = open ? index : null
+              hoveredItemIndex.value = open ? index : null
             }}
           />
         </span>

@@ -5,9 +5,12 @@ interface InfoTipProps {
   label: string
   children: ComponentChildren
   onToggle?: (open: boolean) => void
+  onPress?: () => void
+  pressed?: boolean
+  title?: string
 }
 
-export function InfoTip({ label, children, onToggle }: InfoTipProps) {
+export function InfoTip({ label, children, onToggle, onPress, pressed, title }: InfoTipProps) {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLSpanElement>(null)
   useEffect(() => {
@@ -38,7 +41,12 @@ export function InfoTip({ label, children, onToggle }: InfoTipProps) {
         class="info-tip-button"
         aria-label={label}
         aria-expanded={open}
-        onClick={() => setOpen(true)}
+        aria-pressed={pressed}
+        title={title}
+        onClick={() => {
+          setOpen(true)
+          onPress?.()
+        }}
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
       >
