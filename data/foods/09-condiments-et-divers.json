@@ -30,6 +30,8 @@
     {"id": "coriandre-fraiche", "ciqualCode": 11094, "name": "Coriandre fraîche", "portions": [5, 10, 20]},
     {"id": "menthe-fraiche", "ciqualCode": 11027, "name": "Menthe fraîche", "portions": [5, 10, 20]},
     {"id": "chocolat-noir-70", "ciqualCode": 31074, "name": "Chocolat noir 70 %", "portions": [{"label": "1 carré", "grams": 10}, {"label": "2 carrés", "grams": 20}, 30, 50]},
+    {"id": "mousse-chocolat-vegetale", "ciqualCode": 39248, "name": "Mousse au chocolat végétale", "portions": [{"label": "½ pot", "grams": 35}, {"label": "1 pot", "grams": 70}, 140]},
+    {"id": "sorbet", "ciqualCode": 39524, "name": "Sorbet (en bac)", "portions": [{"label": "1 boule", "grams": 50}, {"label": "2 boules", "grams": 100}, 150]},
     {"id": "cacao-poudre", "ciqualCode": 18100, "name": "Cacao en poudre non sucré", "portions": [{"label": "1 c.c.", "grams": 5}, {"label": "1 c.s.", "grams": 10}, 20]},
     {"id": "sucre-blanc", "ciqualCode": 31016, "name": "Sucre blanc", "portions": [{"label": "1 c.c.", "grams": 5}, {"label": "1 c.s.", "grams": 15}, 30]},
     {"id": "sucre-roux", "ciqualCode": 31017, "name": "Sucre roux", "portions": [{"label": "1 c.c.", "grams": 5}, {"label": "1 c.s.", "grams": 15}, 30]},

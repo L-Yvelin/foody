@@ -1,17 +1,28 @@
 import { useState } from 'preact/hooks'
 import { CategorySelect } from '../components/category-select'
-import { searchFoods } from '../../domain/catalog'
-import { addFood } from '../../state/store'
+import { foodById, searchFoods } from '../../domain/catalog'
+import type { Food } from '../../domain/food'
+import { COURSES, mostUsedFoodIds, type Course } from '../../domain/meal'
+import { addFood, draftItems, savedMeals } from '../../state/store'
 
-const UNFILTERED_RESULTS = 10
-const FILTERED_RESULTS = 40
+const FREQUENT_FOODS = 6
+const SEARCH_RESULTS = 12
+
+function frequentFoods(): Food[] {
+  const present = new Set(draftItems.value.map((item) => item.foodId))
+  return mostUsedFoodIds(savedMeals.value)
+    .filter((foodId) => !present.has(foodId))
+    .flatMap((foodId) => foodById(foodId) ?? [])
+    .slice(0, FREQUENT_FOODS)
+}
 
 export function FoodPicker() {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('')
-  const matches = searchFoods(query, category)
+  const [course, setCourse] = useState<Course>('main')
   const isFiltered = query.trim() !== '' || category !== ''
-  const results = matches.slice(0, isFiltered ? FILTERED_RESULTS : UNFILTERED_RESULTS)
+  const matches = isFiltered ? searchFoods(query, category) : []
+  const results = isFiltered ? matches.slice(0, SEARCH_RESULTS) : frequentFoods()
   return (
     <section class="card picker">
       <h2>Ajouter un aliment</h2>
@@ -25,19 +36,42 @@ export function FoodPicker() {
         />
         <CategorySelect value={category} onChange={setCategory} />
       </div>
+      <div class="chip-list course-choice" role="group" aria-label="Ajouter au">
+        <span class="hint">Ajouter au</span>
+        {(Object.entries(COURSES) as [Course, string][]).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            class="chip"
+            aria-pressed={value === course}
+            onClick={() => setCourse(value)}
+          >
+            {label.toLowerCase()}
+          </button>
+        ))}
+      </div>
+      {!isFiltered && results.length > 0 && <p class="hint">Souvent utilisés</p>}
       <div class="chip-list">
-        {results.length === 0 && <span class="muted">Aucun résultat</span>}
+        {isFiltered && results.length === 0 && <span class="muted">Aucun résultat</span>}
         {results.map((food) => (
-          <button key={food.id} type="button" class="chip chip-add" onClick={() => addFood(food.id)}>
+          <button
+            key={food.id}
+            type="button"
+            class="chip chip-add"
+            onClick={() => addFood(food.id, undefined, course)}
+          >
             {food.name}
           </button>
         ))}
       </div>
-      {matches.length > results.length && (
-        <p class="hint">
-          {results.length} aliments affichés sur {matches.length} :{' '}
-          {isFiltered ? 'précisez la recherche.' : 'tapez un nom ou choisissez une catégorie.'}
-        </p>
+      {isFiltered ? (
+        matches.length > results.length && (
+          <p class="hint">
+            {results.length} aliments affichés sur {matches.length} : précisez la recherche.
+          </p>
+        )
+      ) : (
+        <p class="hint">Tapez un nom ou choisissez une catégorie pour chercher parmi tous les aliments.</p>
       )}
     </section>
   )

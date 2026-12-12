@@ -1,19 +1,19 @@
 :root {
   color-scheme: light dark;
 
-  --color-paper: #f5f5f1;
-  --color-surface: #fff;
-  --color-ink: #161512;
-  --color-muted: #66645c;
-  --color-rule: #dddcd4;
-  --color-control: #a9a79e;
-  --color-stripe: #ecebe5;
-  --color-on-ink: #f5f5f1;
+  --color-paper: light-dark(#f5f5f1, #141412);
+  --color-surface: light-dark(#fff, #1d1d1a);
+  --color-ink: light-dark(#161512, #efeee7);
+  --color-muted: light-dark(#66645c, #a3a197);
+  --color-rule: light-dark(#dddcd4, #33322d);
+  --color-control: light-dark(#a9a79e, #5d5b53);
+  --color-stripe: light-dark(#ecebe5, #1d1d1a);
+  --color-on-ink: light-dark(#f5f5f1, #141412);
   --color-on-tone: #161512;
   --color-good: #86ea7a;
   --color-fair: #ffd84a;
   --color-poor: #ff8da6;
-  --color-warning-text: #8a5a00;
+  --color-warning-text: light-dark(#8a5a00, #ffd84a);
 
   --font-text: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
   --font-data: 'DM Mono', ui-monospace, 'SF Mono', Menlo, monospace;
@@ -23,18 +23,12 @@
   --reading-width: 720px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-paper: #141412;
-    --color-surface: #1d1d1a;
-    --color-ink: #efeee7;
-    --color-muted: #a3a197;
-    --color-rule: #33322d;
-    --color-control: #5d5b53;
-    --color-stripe: #1d1d1a;
-    --color-on-ink: #141412;
-    --color-warning-text: #ffd84a;
-  }
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 .tone-good {

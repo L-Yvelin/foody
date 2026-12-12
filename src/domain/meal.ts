@@ -1,9 +1,25 @@
 import { foodById } from './catalog'
 import { NUTRIENT_KEYS, emptyNutrientAmounts, type NutrientAmounts, type NutrientKey } from './nutrients'
 
+export const COURSES = {
+  main: 'Plat',
+  dessert: 'Dessert',
+} as const
+
+export type Course = keyof typeof COURSES
+
 export interface MealItem {
   foodId: string
   grams: number
+  course?: Course
+}
+
+export function itemCourse(item: MealItem): Course {
+  return item.course ?? 'main'
+}
+
+export function hasDessert(items: readonly MealItem[]): boolean {
+  return items.some((item) => itemCourse(item) === 'dessert')
 }
 
 export interface SavedMeal {
@@ -11,6 +27,14 @@ export interface SavedMeal {
   name: string
   savedAt: string
   items: MealItem[]
+}
+
+export function mostUsedFoodIds(meals: readonly SavedMeal[]): string[] {
+  const uses = new Map<string, number>()
+  for (const meal of meals) {
+    for (const { foodId } of meal.items) uses.set(foodId, (uses.get(foodId) ?? 0) + 1)
+  }
+  return [...uses.entries()].sort(([, first], [, second]) => second - first).map(([foodId]) => foodId)
 }
 
 export type MissingData = Partial<Record<NutrientKey, string[]>>

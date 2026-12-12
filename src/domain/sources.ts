@@ -17,6 +17,12 @@ export const SOURCES = {
       'U.S. Department of Agriculture, Agricultural Research Service, 2019. FoodData Central : USDA National Nutrient Database for Standard Reference, Legacy Release (SR Legacy, avril 2018). Domaine public.',
     url: 'https://fdc.nal.usda.gov/',
   },
+  usdaFndds: {
+    short: 'USDA, FNDDS 2021-2023',
+    citation:
+      'U.S. Department of Agriculture, Agricultural Research Service, 2024. USDA Food and Nutrient Database for Dietary Studies 2021-2023. Food Surveys Research Group. Domaine public.',
+    url: 'https://fdc.nal.usda.gov/',
+  },
   anses2025Vegetarian: {
     short: 'Anses, 2025',
     citation:

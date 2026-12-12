@@ -1,5 +1,6 @@
 import { foodById } from '../domain/catalog'
 import type { MealItem, SavedMeal } from '../domain/meal'
+import { DEFAULT_THEME, THEMES, type Theme } from '../domain/theme'
 import {
   COVERABLE_NUTRIENTS,
   DEFAULT_SETTINGS,
@@ -49,16 +50,20 @@ export function parseSettings(value: unknown): Settings {
   }
 }
 
+export function parseTheme(value: unknown): Theme {
+  return typeof value === 'string' && value in THEMES ? (value as Theme) : DEFAULT_THEME
+}
+
 export function parseSetupDone(storedFlag: unknown, storedSettings: unknown): boolean {
   return typeof storedFlag === 'boolean' ? storedFlag : storedSettings !== undefined
 }
 
 function parseMealItem(value: unknown): MealItem | null {
   if (!isRecord(value)) return null
-  const { foodId, grams } = value
+  const { foodId, grams, course } = value
   if (typeof foodId !== 'string' || !foodById(foodId)) return null
   if (!isFiniteNumber(grams) || grams < 0) return null
-  return { foodId, grams }
+  return course === 'dessert' ? { foodId, grams, course } : { foodId, grams }
 }
 
 export function parseMealItems(value: unknown): MealItem[] {

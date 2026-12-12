@@ -2,22 +2,25 @@ import { computed, effect, signal } from '@preact/signals'
 import { foodById } from '../domain/catalog'
 import { exampleMeals } from '../domain/example-meals'
 import { usualPortion } from '../domain/food'
-import type { MealItem, SavedMeal } from '../domain/meal'
+import type { Course, MealItem, SavedMeal } from '../domain/meal'
 import { assessMeal } from '../domain/scoring'
 import { DEFAULT_SETTINGS, type Settings } from '../domain/settings'
 import { suggestAdditions } from '../domain/suggestions'
+import { DEFAULT_THEME, type Theme } from '../domain/theme'
 import { parseBackup, serializeBackup } from '../storage/backup'
 import {
   parseMealItems,
   parseSavedMeals,
   parseSettings,
   parseSetupDone,
+  parseTheme,
 } from '../storage/codec'
 import { readStored, writeStored } from '../storage/local-store'
 
 const storedSettings = readStored('settings')
 export const settings = signal<Settings>(parseSettings(storedSettings))
 export const setupDone = signal(parseSetupDone(readStored('setup'), storedSettings))
+export const theme = signal<Theme>(parseTheme(readStored('theme')))
 export const draftItems = signal<MealItem[]>(parseMealItems(readStored('draft')))
 const storedMeals = readStored('meals')
 export const savedMeals = signal<SavedMeal[]>(
@@ -25,6 +28,10 @@ export const savedMeals = signal<SavedMeal[]>(
 )
 
 effect(() => writeStored('settings', settings.value))
+effect(() => {
+  writeStored('theme', theme.value)
+  document.documentElement.dataset.theme = theme.value
+})
 effect(() => writeStored('setup', setupDone.value))
 effect(() => writeStored('draft', draftItems.value))
 effect(() => writeStored('meals', savedMeals.value))
@@ -32,10 +39,19 @@ effect(() => writeStored('meals', savedMeals.value))
 export const draftAssessment = computed(() => assessMeal(draftItems.value, settings.value))
 export const draftSuggestions = computed(() => suggestAdditions(draftItems.value, settings.value))
 
-export function addFood(foodId: string, grams?: number): void {
+export function addFood(foodId: string, grams?: number, course: Course = 'main'): void {
   const food = foodById(foodId)
   if (!food) return
-  draftItems.value = [...draftItems.value, { foodId, grams: grams ?? usualPortion(food).grams }]
+  const item: MealItem = { foodId, grams: grams ?? usualPortion(food).grams }
+  draftItems.value = [...draftItems.value, course === 'dessert' ? { ...item, course } : item]
+}
+
+export function setItemCourse(index: number, course: Course): void {
+  draftItems.value = draftItems.value.map((item, position) => {
+    if (position !== index) return item
+    const { foodId, grams } = item
+    return course === 'dessert' ? { foodId, grams, course } : { foodId, grams }
+  })
 }
 
 export function setItemGrams(index: number, grams: number): void {
@@ -97,6 +113,7 @@ export function resetEverything(): void {
   savedMeals.value = []
   draftItems.value = []
   settings.value = { ...DEFAULT_SETTINGS }
+  theme.value = DEFAULT_THEME
   setupDone.value = false
 }
 

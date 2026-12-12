@@ -1,7 +1,8 @@
 import { PHYTATE_LEVELS, PROFILES, type PhytateLevel, type Profile } from '../../domain/settings'
+import { THEMES, type Theme } from '../../domain/theme'
 import { formatNumber } from '../../format'
 import { navigate, routeHref } from '../../state/router'
-import { restartSetup, settings, updateSettings } from '../../state/store'
+import { restartSetup, settings, theme, updateSettings } from '../../state/store'
 import { DataCard } from './data-card'
 import {
   CoveredNutrients,
@@ -92,6 +93,28 @@ export function SettingsView() {
       <section class="card">
         <h2>Compléments</h2>
         <CoveredNutrients />
+      </section>
+      <section class="card">
+        <h2>Apparence</h2>
+        <span class="field-label" id="theme-label">
+          Thème
+        </span>
+        <div class="chip-list" role="group" aria-labelledby="theme-label">
+          {(Object.entries(THEMES) as [Theme, string][]).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              class="chip"
+              aria-pressed={value === theme.value}
+              onClick={() => {
+                theme.value = value
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <p class="hint">« Système » suit le réglage clair ou sombre de votre appareil.</p>
       </section>
       <DataCard />
     </div>

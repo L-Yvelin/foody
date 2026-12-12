@@ -163,7 +163,15 @@ function FoodDataSection() {
           L'énergie et les protéines sont reprises telles quelles : l'USDA applique des
           coefficients propres à chaque aliment (5,71 pour l'azote du soja au lieu de 6,25), ce qui
           donne des protéines de soja inférieures d'environ 9 % à la convention Ciqual. Cette table
-          ne donne pas l'iode. Les produits du commerce y reflètent le marché américain.
+          ne donne pas l'iode. Les produits du commerce y reflètent le marché américain. Les
+          yaourts au lait de coco et au lait d'amande viennent de la base{' '}
+          <a href={SOURCES.usdaFndds.url} target="_blank" rel="noreferrer">
+            {SOURCES.usdaFndds.short}
+          </a>
+          , convertie de la même façon : ses valeurs sont estimées par l'USDA pour son enquête
+          alimentaire, à partir de recettes et d'aliments proches, et non mesurées sur le produit.
+          Elles décrivent des yaourts sucrés et enrichis en calcium, vitamine B12 et vitamine D,
+          ce qui n'est pas le cas de tous les produits vendus en France.
         </li>
         <li>
           <b>Recette calculée.</b> Pour une préparation maison faite d'un aliment et d'eau, comme

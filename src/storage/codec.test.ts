@@ -1,5 +1,27 @@
 import { describe, expect, it } from 'vitest'
-import { parseSetupDone } from './codec'
+import { parseMealItems, parseSetupDone, parseTheme } from './codec'
+
+describe('parseMealItems', () => {
+  it('keeps the dessert course and drops any other course value', () => {
+    expect(
+      parseMealItems([
+        { foodId: 'banane', grams: 120, course: 'dessert' },
+        { foodId: 'riz-complet-cuit', grams: 200, course: 'entree' },
+      ]),
+    ).toEqual([
+      { foodId: 'banane', grams: 120, course: 'dessert' },
+      { foodId: 'riz-complet-cuit', grams: 200 },
+    ])
+  })
+})
+
+describe('parseTheme', () => {
+  it('accepts a known theme and falls back to the system one', () => {
+    expect(parseTheme('dark')).toBe('dark')
+    expect(parseTheme('sepia')).toBe('system')
+    expect(parseTheme(undefined)).toBe('system')
+  })
+})
 
 describe('parseSetupDone', () => {
   it('asks a first-time visitor to go through the setup', () => {

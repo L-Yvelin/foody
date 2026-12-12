@@ -1,6 +1,6 @@
 const NAMESPACE = 'foody'
 
-export type StoreKey = 'settings' | 'draft' | 'meals' | 'setup'
+export type StoreKey = 'settings' | 'draft' | 'meals' | 'setup' | 'theme'
 
 const storageKey = (key: StoreKey): string => `${NAMESPACE}.${key}`
 

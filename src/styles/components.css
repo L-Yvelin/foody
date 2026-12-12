@@ -167,6 +167,67 @@
   font-size: 13px;
 }
 
+.course-choice {
+  margin-bottom: 10px;
+}
+
+.course-choice > .hint {
+  margin: 0 2px 0 0;
+}
+
+.course-title {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 18px 0 0;
+  padding-top: 8px;
+  border-top: 4px solid var(--color-ink);
+  font-size: 15px;
+}
+
+.course-title > small {
+  font-family: var(--font-data);
+  font-size: 12.5px;
+  font-weight: 400;
+}
+
+h2 + .course-title {
+  margin-top: 0;
+}
+
+.course-title + .list-row {
+  border-top: 0;
+}
+
+.list-row-actions {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+}
+
+.course-toggle {
+  padding: 0 6px;
+  background: none;
+  color: var(--color-muted);
+  border: 1px solid var(--color-rule);
+  border-radius: 2px;
+  font-family: var(--font-data);
+  font-size: 11px;
+}
+
+.course-toggle:hover {
+  color: var(--color-ink);
+  border-color: var(--color-ink);
+}
+
+.course-toggle[aria-pressed='true'] {
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+  border-color: var(--color-ink);
+}
+
 .button-wide {
   width: 100%;
 }

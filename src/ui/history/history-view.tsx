@@ -1,16 +1,23 @@
 import { foodById } from '../../domain/catalog'
 import { isExampleMeal } from '../../domain/example-meals'
-import type { SavedMeal } from '../../domain/meal'
+import { hasDessert, itemCourse, type MealItem, type SavedMeal } from '../../domain/meal'
 import { assessMeal, scoreTone } from '../../domain/scoring'
 import { formatDateTime, formatNumber } from '../../format'
 import { navigate } from '../../state/router'
 import { addExampleMeals, deleteMeal, loadMeal, savedMeals, settings } from '../../state/store'
 import { ScoreBadge } from '../components/score-badge'
 
-function itemsSummary(meal: SavedMeal): string {
-  return meal.items
+function itemsText(items: readonly MealItem[]): string {
+  return items
     .map((item) => `${foodById(item.foodId)?.name ?? item.foodId} ${item.grams} g`)
     .join(' · ')
+}
+
+function itemsSummary(meal: SavedMeal): string {
+  if (!hasDessert(meal.items)) return itemsText(meal.items)
+  const main = meal.items.filter((item) => itemCourse(item) === 'main')
+  const dessert = meal.items.filter((item) => itemCourse(item) === 'dessert')
+  return [itemsText(main), `Dessert : ${itemsText(dessert)}`].filter(Boolean).join(' · ')
 }
 
 function SavedMealCard({ meal, score, energyKcal }: { meal: SavedMeal; score: number; energyKcal: number }) {
