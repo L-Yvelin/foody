@@ -647,7 +647,18 @@ h2 + .list-row {
   font-weight: 400;
 }
 
+.nutrient-row-target {
+  position: relative;
+}
+
+.nutrient-row-replaced {
+  visibility: hidden;
+}
+
 .nutrient-row-own {
+  position: absolute;
+  top: 0;
+  right: 0;
   color: var(--color-ink);
   font-weight: 500;
 }

@@ -87,15 +87,16 @@ function NutrientRow({ result, highlight }: NutrientRowProps) {
       <span class="nutrient-row-value">
         {formatNumber(result.actual)} {shownUnit}
       </span>
-      {highlight ? (
-        <span class="nutrient-row-target nutrient-row-own">
-          {ownAmount === null ? 'n.d.' : `${formatNumber(ownAmount)} ${unit}`}
-        </span>
-      ) : (
-        <span class="nutrient-row-target">
+      <span class="nutrient-row-target">
+        <span class={highlight ? 'nutrient-row-replaced' : undefined}>
           {result.coveredElsewhere ? 'couvert par ailleurs' : targetText(result.target)}
         </span>
-      )}
+        {highlight && (
+          <span class="nutrient-row-own">
+            {ownAmount === null ? 'n.d.' : `${formatNumber(ownAmount)} ${unit}`}
+          </span>
+        )}
+      </span>
       {!result.coveredElsewhere && (
         <div class="meter">
           <div class="meter-fill" style={{ width: `${percent}%` }} />
