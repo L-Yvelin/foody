@@ -1,16 +1,16 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { NUTRIENT_ORDER } from './nutrients.mjs'
-import { foodsDirectory, retiredFoodsFile } from './paths.mjs'
+import { foodsDirectory } from './paths.mjs'
+import { shareCode } from './share-code.mjs'
 
 const FILE_KEYS = ['category', 'foods']
-const COMMON_KEYS = ['id', 'number', 'name', 'portions']
+const COMMON_KEYS = ['id', 'name', 'portions']
 const ORIGIN_KEYS = ['ciqualCode', 'recipe', 'custom']
 const PORTION_KEYS = ['label', 'grams']
 const RECIPE_KEYS = ['ingredients', 'yieldGrams', 'source', 'url']
 const INGREDIENT_KEYS = ['food', 'grams']
 const CUSTOM_KEYS = ['source', 'url', 'per100g']
-const RETIRED_KEYS = ['id', 'number']
 const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 const isRecord = (value) => typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -100,9 +100,6 @@ function foodProblems(food) {
   if (typeof food.id !== 'string' || !ID_PATTERN.test(food.id)) {
     problems.push('l’identifiant doit être en minuscules sans accents, séparé par des tirets')
   }
-  if (!Number.isInteger(food.number) || food.number < 1) {
-    problems.push('"number" doit être un entier positif, jamais porté par un autre aliment')
-  }
   if (!isText(food.name)) problems.push('le nom doit être un texte non vide')
   return [...problems, ...portionProblems(food.portions), ...originProblems(food)]
 }
@@ -121,32 +118,6 @@ function readFile(fileName) {
   }
 }
 
-function readRetiredFoods(problems) {
-  const report = (problem) => problems.push(`data/retired-foods.json : ${problem}`)
-  let retired
-  try {
-    retired = JSON.parse(readFileSync(retiredFoodsFile, 'utf8'))
-  } catch (error) {
-    report(`JSON invalide (${error.message})`)
-    return []
-  }
-  if (!Array.isArray(retired)) {
-    report('le fichier doit être une liste de { "id", "number" }')
-    return []
-  }
-  return retired.filter((food) => {
-    const isValid =
-      isRecord(food) &&
-      unknownKeys(food, RETIRED_KEYS).length === 0 &&
-      typeof food.id === 'string' &&
-      ID_PATTERN.test(food.id) &&
-      Number.isInteger(food.number) &&
-      food.number > 0
-    if (!isValid) report('chaque aliment retiré s’écrit { "id": identifiant, "number": numéro }')
-    return isValid
-  })
-}
-
 export function foodFileNames() {
   return readdirSync(foodsDirectory)
     .filter((name) => name.endsWith('.json'))
@@ -157,12 +128,8 @@ export function readSelection() {
   const problems = []
   const categories = []
   const entries = []
-  const firstUse = { id: new Map(), number: new Map(), ciqualCode: new Map(), name: new Map() }
-  const retired = readRetiredFoods(problems)
-  for (const food of retired) {
-    firstUse.id.set(food.id, 'un aliment retiré (data/retired-foods.json)')
-    firstUse.number.set(food.number, 'un aliment retiré (data/retired-foods.json)')
-  }
+  const firstUse = { id: new Map(), ciqualCode: new Map(), name: new Map() }
+  const idByShareCode = new Map()
   for (const fileName of foodFileNames()) {
     const report = (problem) => problems.push(`data/foods/${fileName} : ${problem}`)
     const file = readFile(fileName)
@@ -185,9 +152,15 @@ export function readSelection() {
         if (previous) report(`${label} : ${key} « ${food[key]} » déjà utilisé par ${previous}`)
         else seen.set(food[key], `${food.id} (${fileName})`)
       }
+      const code = shareCode(food.id)
+      const sameCode = idByShareCode.get(code)
+      if (sameCode && sameCode !== food.id) {
+        report(`${label} : son code de partage est aussi celui de ${sameCode} ; choisir un autre identifiant`)
+      }
+      idByShareCode.set(code, food.id)
       entries.push({
         id: food.id,
-        number: food.number,
+        code,
         name: food.name,
         category: file.category,
         portions: food.portions.map((portion) =>
@@ -198,6 +171,5 @@ export function readSelection() {
       })
     })
   }
-  const nextNumber = Math.max(0, ...firstUse.number.keys()) + 1
-  return { categories, entries, problems, nextNumber }
+  return { categories, entries, problems }
 }

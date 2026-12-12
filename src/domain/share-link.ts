@@ -10,6 +10,8 @@ const VARINT_PAYLOAD_BITS = 7
 const VARINT_CONTINUATION = 0x80
 const VARINT_PAYLOAD_MASK = 0x7f
 const MAXIMUM_VARINT_BYTES = 5
+const CODE_BYTES = 3
+const BYTE_VALUES = 256
 
 export const SHARE_PARAMETER = 'r'
 
@@ -22,7 +24,7 @@ export interface ReceivedMeal extends SharedMeal {
   unknownCount: number
 }
 
-const FOOD_ID_BY_NUMBER = new Map(FOODS.map((food) => [food.number, food.id]))
+const FOOD_ID_BY_CODE = new Map(FOODS.map((food) => [food.code, food.id]))
 
 function pushVarint(bytes: number[], value: number): void {
   let rest = value
@@ -58,7 +60,9 @@ export function encodeSharedMeal({ name, items }: SharedMeal): string {
     const food = foodById(item.foodId)
     const tenths = Math.round(item.grams * GRAM_PRECISION)
     if (!food || tenths <= 0) continue
-    pushVarint(bytes, food.number)
+    for (let index = CODE_BYTES - 1; index >= 0; index--) {
+      bytes.push(Math.floor(food.code / BYTE_VALUES ** index) % BYTE_VALUES)
+    }
     pushVarint(bytes, tenths * 2 + (itemCourse(item) === 'dessert' ? 1 : 0))
   }
   return toBase64Url(bytes)
@@ -75,6 +79,16 @@ class Reader {
 
   byte(): number | null {
     return this.bytes[this.position++] ?? null
+  }
+
+  code(): number | null {
+    let value = 0
+    for (let index = 0; index < CODE_BYTES; index++) {
+      const byte = this.byte()
+      if (byte === null) return null
+      value = value * BYTE_VALUES + byte
+    }
+    return value
   }
 
   varint(): number | null {
@@ -108,10 +122,10 @@ export function decodeSharedMeal(token: string): ReceivedMeal | null {
   const items: MealItem[] = []
   let unknownCount = 0
   while (!reader.isAtEnd && items.length < MAXIMUM_ITEMS) {
-    const number = reader.varint()
+    const code = reader.code()
     const quantity = reader.varint()
-    if (number === null || quantity === null) break
-    const foodId = FOOD_ID_BY_NUMBER.get(number)
+    if (code === null || quantity === null) break
+    const foodId = FOOD_ID_BY_CODE.get(code)
     const grams = Math.floor(quantity / 2) / GRAM_PRECISION
     if (grams <= 0) continue
     if (!foodId) {

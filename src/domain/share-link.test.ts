@@ -3,6 +3,8 @@ import { FOODS } from '../data/foods.generated'
 import { EXAMPLE_MEALS } from './example-meals'
 import { decodeSharedMeal, encodeSharedMeal } from './share-link'
 
+const UNUSED_CODE = [0, 0, 1]
+
 const MEAL = {
   name: 'Curry & riz du soir, épicé',
   items: [
@@ -34,10 +36,10 @@ describe('shared meal link', () => {
     expect(encodeSharedMeal(MEAL)).toMatch(/^[A-Za-z0-9_-]+$/)
   })
 
-  it('takes about five characters for each food', () => {
+  it('takes about seven characters for each food', () => {
     const [meal] = EXAMPLE_MEALS
     if (!meal) throw new Error('no example meal')
-    expect(encodeSharedMeal({ name: '', items: meal.items }).length).toBeLessThan(meal.items.length * 6)
+    expect(encodeSharedMeal({ name: '', items: meal.items }).length).toBeLessThan(meal.items.length * 7.5)
   })
 
   it('keeps a tenth of a gram and skips empty quantities', () => {
@@ -50,12 +52,12 @@ describe('shared meal link', () => {
     ])
   })
 
-  it('skips and counts a food number that the catalog no longer knows', () => {
+  it('skips and counts a food that the catalog no longer knows', () => {
     const unknownThenBanana = encodeSharedMeal({ name: '', items: [{ foodId: 'banane', grams: 80 }] })
     const bytes = [...atob(unknownThenBanana.replaceAll('-', '+').replaceAll('_', '/'))].map((character) =>
       character.charCodeAt(0),
     )
-    const withUnknown = btoa(String.fromCharCode(...bytes.slice(0, 2), 0xff, 0xff, 0x03, 0x10, ...bytes.slice(2)))
+    const withUnknown = btoa(String.fromCharCode(...bytes.slice(0, 2), ...UNUSED_CODE, 0x10, ...bytes.slice(2)))
     expect(decodeSharedMeal(withUnknown)).toEqual({
       name: '',
       items: [{ foodId: 'banane', grams: 80 }],
@@ -70,7 +72,10 @@ describe('shared meal link', () => {
     expect(decodeSharedMeal(encodeSharedMeal({ name: 'vide', items: [] }))).toBeNull()
   })
 
-  it('relies on food numbers that are unique', () => {
-    expect(new Set(FOODS.map((food) => food.number)).size).toBe(FOODS.length)
+  it('relies on food codes that are unique and fit in three bytes', () => {
+    const codes = FOODS.map((food) => food.code)
+    expect(new Set(codes).size).toBe(FOODS.length)
+    expect(codes.every((code) => Number.isInteger(code) && code >= 0 && code < 2 ** 24)).toBe(true)
+    expect(codes).not.toContain(1)
   })
 })

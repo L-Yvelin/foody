@@ -11,7 +11,7 @@ const rounded = (value) => (value === null ? null : Number(value.toPrecision(6))
 const where = (entry) => `data/foods/${entry.fileName} : ${entry.id}`
 const common = (entry) => ({
   id: entry.id,
-  number: entry.number,
+  code: entry.code,
   name: entry.name,
   category: entry.category,
 })
@@ -117,11 +117,10 @@ function recipeFood(entry, baseFoods, problems) {
 function fail(problems) {
   console.error(`${problems.length} problème(s) dans data/foods :`)
   for (const problem of problems) console.error(`  - ${problem}`)
-  console.error(`Prochain "number" libre : ${nextNumber}`)
   process.exit(1)
 }
 
-const { categories, entries, problems, nextNumber } = readSelection()
+const { categories, entries, problems } = readSelection()
 if (problems.length > 0) fail(problems)
 
 const table = await loadTable(process.argv[2])
@@ -163,7 +162,6 @@ const countOf = (kind) => foods.filter((food) => food.source.kind === kind).leng
 console.log(
   `${foods.length} aliments dans ${categories.length} catégories : ${countOf('ciqual')} de la table Ciqual (${table.rows.length} aliments dans ${TABLE.fileName}), ${countOf('custom')} d’une autre source, ${countOf('recipe')} recettes calculées`,
 )
-console.log(`Prochain "number" libre : ${nextNumber}`)
 const sparse = foods
   .map((food) => ({
     food,

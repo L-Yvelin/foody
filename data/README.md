@@ -29,16 +29,15 @@ Un fichier par catégorie. Le préfixe numérique fixe l'ordre des catégories d
 {
   "category": "Légumineuses",
   "foods": [
-    {"id": "lentilles-vertes-seches", "number": 52, "ciqualCode": 20585, "name": "Lentilles vertes (sèches)", "portions": [50, 75, 100]},
-    {"id": "pain-complet", "number": 30, "ciqualCode": 7110, "name": "Pain complet", "portions": [{"label": "1 tranche", "grams": 40}, 80, 120]}
+    {"id": "lentilles-vertes-seches", "ciqualCode": 20585, "name": "Lentilles vertes (sèches)", "portions": [50, 75, 100]},
+    {"id": "pain-complet", "ciqualCode": 7110, "name": "Pain complet", "portions": [{"label": "1 tranche", "grams": 40}, 80, 120]}
   ]
 }
 ```
 
 | Champ | Rôle |
 | --- | --- |
-| `id` | Identifiant stable, en minuscules sans accents, mots séparés par des tirets. Les repas enregistrés par les utilisateurs y font référence : **ne jamais le modifier ni le réutiliser**. |
-| `number` | Numéro entier unique de l'aliment. Les liens de partage l'utilisent à la place de l'identifiant, pour rester courts : **ne jamais le modifier ni le réutiliser**, même après la suppression d'un aliment. Pour un nouvel aliment, prendre le « prochain "number" libre » qu'affiche `npm run import:foods`. |
+| `id` | Identifiant stable, en minuscules sans accents, mots séparés par des tirets. Les repas enregistrés par les utilisateurs y font référence : **ne jamais le modifier ni le réutiliser**. Les liens de partage en dérivent automatiquement un code court ; dans le cas très rare où deux identifiants donnent le même code, l'import le signale et il suffit d'en choisir un autre pour le nouvel aliment. |
 | `name` | Nom affiché. Il précise entre parenthèses l'état dans lequel l'aliment se pèse : « sec » pour un aliment de placard avant cuisson (riz, pâtes, lentilles), « cru » pour un aliment frais non cuit, « cuit », « en conserve ». |
 | `portions` | Raccourcis de quantité, du plus petit au plus grand. Un nombre est un poids en grammes ; `{"label": "1 c.s.", "grams": 10}` lui donne un libellé. La **deuxième** portion est la portion usuelle, celle qu'utilisent l'ajout rapide et les suggestions. |
 
@@ -73,7 +72,7 @@ L'import refuse, avec un message qui nomme le fichier et l'aliment : un identifi
 ## Ajouter une recette calculée
 
 ```json
-{"id": "tofu-de-lentilles-corail", "number": 92, "name": "Tofu de lentilles corail (maison)", "portions": [100, 150, 225], "recipe": {"ingredients": [{"food": "lentilles-corail-seches", "grams": 141}], "yieldGrams": 907, "source": "Power Hungry (Camilla Saulsbury), « Mind-Blowing Red Lentil Tofu »", "url": "https://www.powerhungry.com/2021/12/mind-blowing-red-lentil-tofu/"}}
+{"id": "tofu-de-lentilles-corail", "name": "Tofu de lentilles corail (maison)", "portions": [100, 150, 225], "recipe": {"ingredients": [{"food": "lentilles-corail-seches", "grams": 141}], "yieldGrams": 907, "source": "Power Hungry (Camilla Saulsbury), « Mind-Blowing Red Lentil Tofu »", "url": "https://www.powerhungry.com/2021/12/mind-blowing-red-lentil-tofu/"}}
 ```
 
 - `ingredients` : des aliments de `data/foods` désignés par leur `id`, avec leur poids dans la recette. Un ingrédient ne peut pas être lui-même une recette. L'eau ne se déclare pas.
@@ -89,7 +88,7 @@ Le poids fini dépend de l'eau évaporée. Si vous pesez votre propre bloc, corr
 ## Ajouter un aliment d'une autre source
 
 ```json
-{"id": "edamame-cuit", "number": 89, "name": "Edamame (surgelé, cuit)", "portions": [50, 100, 150], "custom": {"source": "USDA FoodData Central, SR Legacy : « Edamame, frozen, prepared » (FDC 168411)", "url": "https://fdc.nal.usda.gov/food-details/168411/nutrients", "per100g": {"energy": 121, "protein": 11.9, "carbs": 3.71}}}
+{"id": "edamame-cuit", "name": "Edamame (surgelé, cuit)", "portions": [50, 100, 150], "custom": {"source": "USDA FoodData Central, SR Legacy : « Edamame, frozen, prepared » (FDC 168411)", "url": "https://fdc.nal.usda.gov/food-details/168411/nutrients", "per100g": {"energy": 121, "protein": 11.9, "carbs": 3.71}}}
 ```
 
 - `source` et `url` sont obligatoires et s'affichent sur la fiche de l'aliment. La source doit être publiée et vérifiable : une table de composition nationale, pas un blog ni une application.
@@ -115,15 +114,7 @@ La commande affiche la ligne prête à coller, où il reste à choisir `id`, `na
 
 ## Retirer un aliment
 
-Supprimer sa ligne ne suffit pas : des repas enregistrés et des liens partagés le désignent encore par son `id` et son `number`. Pour qu'aucun nouvel aliment ne reprenne l'un ou l'autre, les inscrire dans [retired-foods.json](retired-foods.json) :
-
-```json
-[
-  {"id": "ancien-aliment", "number": 42}
-]
-```
-
-L'import refuse ensuite tout aliment qui réutiliserait cet identifiant ou ce numéro, et le « prochain "number" libre » en tient compte. Un repas ou un lien qui contenait l'aliment retiré s'ouvre sans lui.
+Supprimer sa ligne suffit. Les repas enregistrés et les liens partagés qui le contenaient s'ouvrent sans lui, et le destinataire d'un lien en est averti. Ne pas redonner plus tard son `id` à un autre aliment : les anciens repas et liens le prendraient pour l'ancien.
 
 ## Ce qu'il ne faut pas faire
 
