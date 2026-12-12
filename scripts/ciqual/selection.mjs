@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { NUTRIENT_ORDER } from './nutrients.mjs'
-import { foodsDirectory } from './paths.mjs'
+import { foodsDirectory, retiredFoodsFile } from './paths.mjs'
 
 const FILE_KEYS = ['category', 'foods']
 const COMMON_KEYS = ['id', 'number', 'name', 'portions']
@@ -10,6 +10,7 @@ const PORTION_KEYS = ['label', 'grams']
 const RECIPE_KEYS = ['ingredients', 'yieldGrams', 'source', 'url']
 const INGREDIENT_KEYS = ['food', 'grams']
 const CUSTOM_KEYS = ['source', 'url', 'per100g']
+const RETIRED_KEYS = ['id', 'number']
 const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 const isRecord = (value) => typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -120,6 +121,32 @@ function readFile(fileName) {
   }
 }
 
+function readRetiredFoods(problems) {
+  const report = (problem) => problems.push(`data/retired-foods.json : ${problem}`)
+  let retired
+  try {
+    retired = JSON.parse(readFileSync(retiredFoodsFile, 'utf8'))
+  } catch (error) {
+    report(`JSON invalide (${error.message})`)
+    return []
+  }
+  if (!Array.isArray(retired)) {
+    report('le fichier doit être une liste de { "id", "number" }')
+    return []
+  }
+  return retired.filter((food) => {
+    const isValid =
+      isRecord(food) &&
+      unknownKeys(food, RETIRED_KEYS).length === 0 &&
+      typeof food.id === 'string' &&
+      ID_PATTERN.test(food.id) &&
+      Number.isInteger(food.number) &&
+      food.number > 0
+    if (!isValid) report('chaque aliment retiré s’écrit { "id": identifiant, "number": numéro }')
+    return isValid
+  })
+}
+
 export function foodFileNames() {
   return readdirSync(foodsDirectory)
     .filter((name) => name.endsWith('.json'))
@@ -131,6 +158,11 @@ export function readSelection() {
   const categories = []
   const entries = []
   const firstUse = { id: new Map(), number: new Map(), ciqualCode: new Map(), name: new Map() }
+  const retired = readRetiredFoods(problems)
+  for (const food of retired) {
+    firstUse.id.set(food.id, 'un aliment retiré (data/retired-foods.json)')
+    firstUse.number.set(food.number, 'un aliment retiré (data/retired-foods.json)')
+  }
   for (const fileName of foodFileNames()) {
     const report = (problem) => problems.push(`data/foods/${fileName} : ${problem}`)
     const file = readFile(fileName)

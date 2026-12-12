@@ -18,6 +18,10 @@ export interface SharedMeal {
   items: MealItem[]
 }
 
+export interface ReceivedMeal extends SharedMeal {
+  unknownCount: number
+}
+
 const FOOD_ID_BY_NUMBER = new Map(FOODS.map((food) => [food.number, food.id]))
 
 function pushVarint(bytes: number[], value: number): void {
@@ -93,7 +97,7 @@ class Reader {
   }
 }
 
-export function decodeSharedMeal(token: string): SharedMeal | null {
+export function decodeSharedMeal(token: string): ReceivedMeal | null {
   const bytes = fromBase64Url(token)
   if (!bytes) return null
   const reader = new Reader(bytes)
@@ -102,15 +106,20 @@ export function decodeSharedMeal(token: string): SharedMeal | null {
   const name = nameLength === null ? null : reader.text(nameLength)
   if (name === null) return null
   const items: MealItem[] = []
+  let unknownCount = 0
   while (!reader.isAtEnd && items.length < MAXIMUM_ITEMS) {
     const number = reader.varint()
     const quantity = reader.varint()
     if (number === null || quantity === null) break
     const foodId = FOOD_ID_BY_NUMBER.get(number)
     const grams = Math.floor(quantity / 2) / GRAM_PRECISION
-    if (!foodId || grams <= 0) continue
+    if (grams <= 0) continue
+    if (!foodId) {
+      unknownCount += 1
+      continue
+    }
     items.push(quantity % 2 === 1 ? { foodId, grams, course: 'dessert' } : { foodId, grams })
   }
   if (items.length === 0) return null
-  return { name: name.trim().slice(0, MAXIMUM_NAME_LENGTH), items }
+  return { name: name.trim().slice(0, MAXIMUM_NAME_LENGTH), items, unknownCount }
 }

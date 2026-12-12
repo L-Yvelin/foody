@@ -113,6 +113,18 @@ La commande affiche la ligne prête à coller, où il reste à choisir `id`, `na
 - **Un produit du commerce est une moyenne de marché.** La recette d'une marque donnée peut s'en écarter.
 - **Pas d'aliment très concentré en un nutriment à risque.** Le score ne vérifie pas les limites supérieures de sécurité ; c'est pourquoi les algues très riches en iode, comme le kombu, ne sont pas proposées.
 
+## Retirer un aliment
+
+Supprimer sa ligne ne suffit pas : des repas enregistrés et des liens partagés le désignent encore par son `id` et son `number`. Pour qu'aucun nouvel aliment ne reprenne l'un ou l'autre, les inscrire dans [retired-foods.json](retired-foods.json) :
+
+```json
+[
+  {"id": "ancien-aliment", "number": 42}
+]
+```
+
+L'import refuse ensuite tout aliment qui réutiliserait cet identifiant ou ce numéro, et le « prochain "number" libre » en tient compte. Un repas ou un lien qui contenait l'aliment retiré s'ouvre sans lui.
+
 ## Ce qu'il ne faut pas faire
 
 - Modifier `src/data/foods.generated.ts` à la main : il est écrasé à chaque import.

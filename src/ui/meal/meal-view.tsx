@@ -15,6 +15,8 @@ function ReceivedMealNotice() {
       <p>
         <b>Repas reçu par lien{meal.name && ` : ${meal.name}`}</b> ({count} aliment
         {count > 1 && 's'}). Le charger remplace votre repas en cours.
+        {meal.unknownCount > 0 &&
+          ` Le lien contenait aussi ${meal.unknownCount} aliment${meal.unknownCount > 1 ? 's' : ''} qui ne figure${meal.unknownCount > 1 ? 'nt' : ''} plus dans la liste : il${meal.unknownCount > 1 ? 's seront ignorés' : ' sera ignoré'}.`}
       </p>
       <div class="toolbar">
         <button type="button" class="button" onClick={acceptReceivedMeal}>

@@ -14,12 +14,12 @@ const MEAL = {
 
 describe('shared meal link', () => {
   it('restores the name, the quantities and the dessert', () => {
-    expect(decodeSharedMeal(encodeSharedMeal(MEAL))).toEqual(MEAL)
+    expect(decodeSharedMeal(encodeSharedMeal(MEAL))).toEqual({ ...MEAL, unknownCount: 0 })
   })
 
   it('restores every example meal', () => {
     for (const { name, items } of EXAMPLE_MEALS) {
-      expect(decodeSharedMeal(encodeSharedMeal({ name, items }))).toEqual({ name, items })
+      expect(decodeSharedMeal(encodeSharedMeal({ name, items }))).toEqual({ name, items, unknownCount: 0 })
     }
   })
 
@@ -50,13 +50,17 @@ describe('shared meal link', () => {
     ])
   })
 
-  it('skips a food number that the catalog does not know', () => {
+  it('skips and counts a food number that the catalog no longer knows', () => {
     const unknownThenBanana = encodeSharedMeal({ name: '', items: [{ foodId: 'banane', grams: 80 }] })
     const bytes = [...atob(unknownThenBanana.replaceAll('-', '+').replaceAll('_', '/'))].map((character) =>
       character.charCodeAt(0),
     )
     const withUnknown = btoa(String.fromCharCode(...bytes.slice(0, 2), 0xff, 0xff, 0x03, 0x10, ...bytes.slice(2)))
-    expect(decodeSharedMeal(withUnknown)?.items).toEqual([{ foodId: 'banane', grams: 80 }])
+    expect(decodeSharedMeal(withUnknown)).toEqual({
+      name: '',
+      items: [{ foodId: 'banane', grams: 80 }],
+      unknownCount: 1,
+    })
   })
 
   it('rejects what is not a meal', () => {
