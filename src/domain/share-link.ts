@@ -1,24 +1,37 @@
-import { foodById } from './catalog'
+import { FOODS } from '../data/foods.generated'
 import { itemCourse, type MealItem } from './meal'
 
 const ITEM_SEPARATOR = '~'
-const GRAMS_SEPARATOR = '_'
 const DESSERT_MARK = 'd'
-const ITEM_PATTERN = /^(.+)_(\d+(?:\.\d+)?)(d?)$/
+const CODE_LENGTH = 4
+const CODE_RADIX = 36
+const ITEM_PATTERN = /^([0-9a-z]{4})(\d+(?:\.\d+)?)(d?)$/
 const MAXIMUM_ITEMS = 60
 const MAXIMUM_NAME_LENGTH = 80
+const FNV_OFFSET_BASIS = 0x811c9dc5
+const FNV_PRIME = 0x01000193
 
 export interface SharedMeal {
   name: string
   items: MealItem[]
 }
 
+export function foodCode(foodId: string): string {
+  let hash = FNV_OFFSET_BASIS
+  for (let index = 0; index < foodId.length; index++) {
+    hash = Math.imul(hash ^ foodId.charCodeAt(index), FNV_PRIME) >>> 0
+  }
+  return (hash % CODE_RADIX ** CODE_LENGTH).toString(CODE_RADIX).padStart(CODE_LENGTH, '0')
+}
+
+const FOOD_ID_BY_CODE = new Map(FOODS.map((food) => [foodCode(food.id), food.id]))
+
 export function encodeSharedMeal({ name, items }: SharedMeal): string {
   const meal = items
     .filter((item) => item.grams > 0)
     .map(
       (item) =>
-        `${item.foodId}${GRAMS_SEPARATOR}${item.grams}${itemCourse(item) === 'dessert' ? DESSERT_MARK : ''}`,
+        `${foodCode(item.foodId)}${item.grams}${itemCourse(item) === 'dessert' ? DESSERT_MARK : ''}`,
     )
     .join(ITEM_SEPARATOR)
   const title = name.trim()
@@ -26,8 +39,9 @@ export function encodeSharedMeal({ name, items }: SharedMeal): string {
 }
 
 function decodeItem(text: string): MealItem | null {
-  const [, foodId, grams, dessert] = ITEM_PATTERN.exec(text) ?? []
-  if (!foodId || !grams || !foodById(foodId)) return null
+  const [, code, grams, dessert] = ITEM_PATTERN.exec(text) ?? []
+  const foodId = code && FOOD_ID_BY_CODE.get(code)
+  if (!foodId || !grams) return null
   const item = { foodId, grams: Number(grams) }
   return dessert ? { ...item, course: 'dessert' } : item
 }

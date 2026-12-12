@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { FOODS } from '../data/foods.generated'
-import { decodeSharedMeal, encodeSharedMeal } from './share-link'
+import { EXAMPLE_MEALS } from './example-meals'
+import { decodeSharedMeal, encodeSharedMeal, foodCode } from './share-link'
 
 const MEAL = {
   name: 'Curry & riz du soir',
@@ -16,17 +17,26 @@ describe('shared meal link', () => {
     expect(decodeSharedMeal(encodeSharedMeal(MEAL))).toEqual(MEAL)
   })
 
+  it('restores every example meal', () => {
+    for (const { name, items } of EXAMPLE_MEALS) {
+      expect(decodeSharedMeal(encodeSharedMeal({ name, items }))).toEqual({ name, items })
+    }
+  })
+
   it('uses only characters that survive in a pasted link', () => {
     expect(encodeSharedMeal(MEAL)).toMatch(/^[A-Za-z0-9\-._~%=&]+$/)
   })
 
-  it('leaves the name out when there is none and skips empty quantities', () => {
+  it('writes each food as a four-character code followed by its grams', () => {
     const encoded = encodeSharedMeal({ name: ' ', items: [...MEAL.items, { foodId: 'tofu-nature', grams: 0 }] })
-    expect(encoded).toBe('m=riz-complet-cuit_220~sel-iode_1.5~banane_120d')
+    expect(encoded).toBe(
+      `m=${foodCode('riz-complet-cuit')}220~${foodCode('sel-iode')}1.5~${foodCode('banane')}120d`,
+    )
+    expect(encoded.length).toBeLessThan(30)
   })
 
-  it('drops unknown foods and malformed items', () => {
-    expect(decodeSharedMeal('m=inconnu_100~riz-complet-cuit_abc~banane_80')).toEqual({
+  it('drops unknown codes and malformed items', () => {
+    expect(decodeSharedMeal(`m=zzzz100~${foodCode('riz-complet-cuit')}abc~${foodCode('banane')}80`)).toEqual({
       name: '',
       items: [{ foodId: 'banane', grams: 80 }],
     })
@@ -34,10 +44,13 @@ describe('shared meal link', () => {
 
   it('returns nothing when no known food is left', () => {
     expect(decodeSharedMeal('')).toBeNull()
-    expect(decodeSharedMeal('m=inconnu_100')).toBeNull()
+    expect(decodeSharedMeal('m=zzzz100')).toBeNull()
   })
 
-  it('can rely on food ids free of its separators', () => {
-    expect(FOODS.filter((food) => /[_~]/.test(food.id))).toEqual([])
+  it('gives every food of the catalog its own code', () => {
+    const idsByCode = new Map<string, string[]>()
+    for (const { id } of FOODS) idsByCode.set(foodCode(id), [...(idsByCode.get(foodCode(id)) ?? []), id])
+    const clashes = [...idsByCode.values()].filter((ids) => ids.length > 1)
+    expect(clashes).toEqual([])
   })
 })

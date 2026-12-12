@@ -37,7 +37,7 @@ Un fichier par catégorie. Le préfixe numérique fixe l'ordre des catégories d
 
 | Champ | Rôle |
 | --- | --- |
-| `id` | Identifiant stable, en minuscules sans accents, mots séparés par des tirets. Les repas enregistrés par les utilisateurs y font référence : **ne jamais le modifier ni le réutiliser**. |
+| `id` | Identifiant stable, en minuscules sans accents, mots séparés par des tirets. Les repas enregistrés par les utilisateurs y font référence : **ne jamais le modifier ni le réutiliser**. Les liens de partage le résument en un code de quatre caractères : si `npm test` signale que deux aliments ont le même code, choisir un autre identifiant pour le nouvel aliment. |
 | `name` | Nom affiché. Il précise entre parenthèses l'état dans lequel l'aliment se pèse : « sec » pour un aliment de placard avant cuisson (riz, pâtes, lentilles), « cru » pour un aliment frais non cuit, « cuit », « en conserve ». |
 | `portions` | Raccourcis de quantité, du plus petit au plus grand. Un nombre est un poids en grammes ; `{"label": "1 c.s.", "grams": 10}` lui donne un libellé. La **deuxième** portion est la portion usuelle, celle qu'utilisent l'ajout rapide et les suggestions. |
 
