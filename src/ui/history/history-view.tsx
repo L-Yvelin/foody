@@ -61,7 +61,7 @@ export function HistoryView() {
       : null
   return (
     <>
-      <section class="card">
+      <section class="card card-wide">
         <h2>
           Repas enregistrés ({assessed.length}){average !== null && ` · moyenne ${average}/100`}
         </h2>
@@ -77,9 +77,11 @@ export function HistoryView() {
           <p class="hint">Scores recalculés avec les réglages et la méthode actuels.</p>
         )}
       </section>
-      {assessed.map(({ meal, score, energyKcal }) => (
-        <SavedMealCard key={meal.id} meal={meal} score={score} energyKcal={energyKcal} />
-      ))}
+      <div class="card-grid">
+        {assessed.map(({ meal, score, energyKcal }) => (
+          <SavedMealCard key={meal.id} meal={meal} score={score} energyKcal={energyKcal} />
+        ))}
+      </div>
     </>
   )
 }

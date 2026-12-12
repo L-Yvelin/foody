@@ -13,7 +13,7 @@ export function FoodPicker() {
   const isFiltered = query.trim() !== '' || category !== ''
   const results = matches.slice(0, isFiltered ? FILTERED_RESULTS : UNFILTERED_RESULTS)
   return (
-    <section class="card">
+    <section class="card picker">
       <h2>Ajouter un aliment</h2>
       <div class="toolbar">
         <input

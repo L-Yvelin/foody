@@ -12,6 +12,7 @@ import { formatNumber } from '../../format'
 import { navigate, routeHref } from '../../state/router'
 import { clearDraft, draftAssessment, draftItems, saveDraft } from '../../state/store'
 import { ReferenceTag } from '../components/reference-tag'
+import { mealShareText } from './share-text'
 
 function targetText(target: Target): string {
   switch (target.kind) {
@@ -67,9 +68,11 @@ function NutrientGroup({ title, hint, results }: { title: string; hint: string; 
       <h3 class="group-title">
         {title} <small>{hint}</small>
       </h3>
-      {results.map((result) => (
-        <NutrientRow key={result.nutrient} result={result} />
-      ))}
+      <div class="nutrient-list">
+        {results.map((result) => (
+          <NutrientRow key={result.nutrient} result={result} />
+        ))}
+      </div>
     </>
   )
 }
@@ -177,9 +180,35 @@ function ScoreDetails({ assessment }: { assessment: MealAssessment }) {
   )
 }
 
+type CopyStatus = 'idle' | 'copied' | 'failed'
+
+const COPY_LABELS: Record<CopyStatus, string> = {
+  idle: 'Copier pour partager',
+  copied: 'Copié',
+  failed: 'Copie impossible',
+}
+
+const COPY_STATUS_DURATION_MS = 2500
+
 export function MealScore() {
   const [name, setName] = useState('')
+  const [copyStatus, setCopyStatus] = useState<CopyStatus>('idle')
   const hasItems = draftItems.value.length > 0
+  const copy = async () => {
+    const text = mealShareText({
+      name,
+      items: draftItems.value,
+      assessment: draftAssessment.value,
+      siteUrl: location.origin + location.pathname,
+    })
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopyStatus('copied')
+    } catch {
+      setCopyStatus('failed')
+    }
+    setTimeout(() => setCopyStatus('idle'), COPY_STATUS_DURATION_MS)
+  }
   const save = () => {
     if (!saveDraft(name)) return
     setName('')
@@ -204,6 +233,14 @@ export function MealScore() {
             Vider
           </button>
         </div>
+        <button
+          type="button"
+          class="button button-ghost button-wide"
+          disabled={!hasItems}
+          onClick={copy}
+        >
+          <span role="status">{COPY_LABELS[copyStatus]}</span>
+        </button>
       </div>
     </section>
   )

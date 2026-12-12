@@ -64,3 +64,12 @@ export function usualPortion(food: Food): Portion {
 export function sourceUrl(source: FoodSource): string {
   return source.kind === 'ciqual' ? `https://ciqual.anses.fr/#/aliments/${source.code}` : source.url
 }
+
+export function foodAmounts(food: Food, grams: number): NutrientValues {
+  const amounts = {} as NutrientValues
+  for (const key of Object.keys(food.per100g) as NutrientKey[]) {
+    const value = food.per100g[key]
+    amounts[key] = value === null ? null : (value * grams) / 100
+  }
+  return amounts
+}

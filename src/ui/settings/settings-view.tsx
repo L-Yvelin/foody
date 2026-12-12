@@ -13,9 +13,9 @@ import {
 export function SettingsView() {
   const { profile, phytateMgPerDay } = settings.value
   return (
-    <>
+    <div class="card-grid">
       <section class="card">
-        <h2>Réglages</h2>
+        <h2>Profil</h2>
         <p class="hint">
           Les repères utilisés pour chaque réglage sont détaillés dans{' '}
           <a href={routeHref('methode')}>Méthode et sources</a>.
@@ -45,12 +45,6 @@ export function SettingsView() {
             </option>
           ))}
         </select>
-        <SettingField
-          setting="proteinPerKg"
-          label="Protéines visées (g par kg de poids corporel et par jour)"
-        />
-        <ProteinTarget />
-        <ProteinExplanation />
         <label class="field-label" for="setting-phytate">
           Apport en phytates (mg par jour), dont dépend le repère en zinc
         </label>
@@ -73,7 +67,18 @@ export function SettingsView() {
           défaut, par prudence pour une alimentation végétale ; c'est une hypothèse de
           l'application.
         </p>
-        <CoveredNutrients />
+      </section>
+      <section class="card">
+        <h2>Protéines</h2>
+        <SettingField
+          setting="proteinPerKg"
+          label="Protéines visées (g par kg de poids corporel et par jour)"
+        />
+        <ProteinTarget />
+        <ProteinExplanation />
+      </section>
+      <section class="card">
+        <h2>Repas</h2>
         <SettingField setting="dailyEnergyKcal" label="Énergie journalière visée (kcal)" />
         <SettingField
           setting="mealDivisor"
@@ -84,7 +89,11 @@ export function SettingsView() {
           l'âge, du sexe, du poids et de l'activité : 2 000 kcal n'est qu'une valeur de départ.
         </p>
       </section>
+      <section class="card">
+        <h2>Compléments</h2>
+        <CoveredNutrients />
+      </section>
       <DataCard />
-    </>
+    </div>
   )
 }

@@ -3,6 +3,7 @@ import { FOOD_TABLE } from '../../data/foods.generated'
 import { searchFoods } from '../../domain/catalog'
 import type { Food } from '../../domain/food'
 import { NUTRIENTS, NUTRIENT_KEYS } from '../../domain/nutrients'
+import { paginate } from '../../domain/pagination'
 import { SOURCES } from '../../domain/sources'
 import { formatOptionalNumber } from '../../format'
 import { routeHref } from '../../state/router'
@@ -45,23 +46,41 @@ function FoodDetails({ food }: { food: Food }) {
   )
 }
 
+const FOODS_PER_PAGE = 24
+
 export function FoodsView() {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('')
+  const [pageIndex, setPageIndex] = useState(0)
   const foods = searchFoods(query, category)
+  const page = paginate(foods, pageIndex, FOODS_PER_PAGE)
+  const showPage = (index: number) => {
+    setPageIndex(index)
+    scrollTo(0, 0)
+  }
   return (
-    <section class="card">
-      <div class="toolbar">
+    <section class="card card-wide">
+      <h2>Aliments</h2>
+      <div class="toolbar toolbar-narrow">
         <input
           type="search"
           placeholder="Rechercher un aliment…"
           aria-label="Rechercher un aliment"
           value={query}
-          onInput={(event) => setQuery(event.currentTarget.value)}
+          onInput={(event) => {
+            setQuery(event.currentTarget.value)
+            setPageIndex(0)
+          }}
         />
-        <CategorySelect value={category} onChange={setCategory} />
+        <CategorySelect
+          value={category}
+          onChange={(selected) => {
+            setCategory(selected)
+            setPageIndex(0)
+          }}
+        />
       </div>
-      <p class="hint">
+      <p class="hint hint-narrow">
         Valeurs pour 100 g, extraites, sauf mention contraire sur la fiche de l'aliment, de la{' '}
         <a href={SOURCES.ciqual2025.url} target="_blank" rel="noreferrer">
           table Ciqual {FOOD_TABLE.version.slice(0, 4)}
@@ -70,11 +89,38 @@ export function FoodsView() {
         dans <a href={routeHref('methode')}>Méthode et sources</a>.
       </p>
       <p class="muted">
-        {foods.length === 0 ? 'Aucun résultat' : `${foods.length} aliment${foods.length > 1 ? 's' : ''}`}
+        {foods.length === 0
+          ? 'Aucun résultat'
+          : `${foods.length} aliment${foods.length > 1 ? 's' : ''} · ${page.first} à ${page.last}`}
       </p>
-      {foods.map((food) => (
-        <FoodDetails key={food.id} food={food} />
-      ))}
+      <div class="food-grid">
+        {page.items.map((food) => (
+          <FoodDetails key={food.id} food={food} />
+        ))}
+      </div>
+      {page.count > 1 && (
+        <nav class="pager" aria-label="Pages d'aliments">
+          <button
+            type="button"
+            class="button button-ghost"
+            disabled={page.index === 0}
+            onClick={() => showPage(page.index - 1)}
+          >
+            Précédent
+          </button>
+          <span class="pager-status">
+            Page {page.index + 1} sur {page.count}
+          </span>
+          <button
+            type="button"
+            class="button button-ghost"
+            disabled={page.index === page.count - 1}
+            onClick={() => showPage(page.index + 1)}
+          >
+            Suivant
+          </button>
+        </nav>
+      )}
     </section>
   )
 }

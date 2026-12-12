@@ -1,12 +1,13 @@
 import { foodById } from '../../domain/catalog'
 import { portionLabel } from '../../domain/food'
-import { draftItems, removeItem, setItemGrams } from '../../state/store'
+import { draftAssessment, draftItems, removeItem, setItemGrams } from '../../state/store'
 import { NumberField } from '../components/number-field'
+import { FoodContribution } from './food-contribution'
 
 export function MealComposition() {
   const items = draftItems.value
   return (
-    <section class="card">
+    <section class="card composition">
       <h2>Composition du repas</h2>
       {items.length === 0 && (
         <p class="muted">Aucun aliment. Recherchez et ajoutez-en ci-dessus.</p>
@@ -17,7 +18,10 @@ export function MealComposition() {
         return (
           <div key={index} class="list-row">
             <div class="list-row-header">
-              <b>{food.name}</b>
+              <span class="list-row-title">
+                <b>{food.name}</b>
+                <FoodContribution food={food} grams={item.grams} assessment={draftAssessment.value} />
+              </span>
               <button
                 type="button"
                 class="icon-button"

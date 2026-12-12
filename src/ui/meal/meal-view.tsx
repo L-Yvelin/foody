@@ -9,12 +9,10 @@ export function MealView() {
   if (!setupDone.value) return <SetupView />
   return (
     <div class="workbench">
-      <div>
-        <FoodPicker />
-        <MealComposition />
-        <MealSuggestions />
-      </div>
+      <FoodPicker />
+      <MealComposition />
       <MealScore />
+      <MealSuggestions />
     </div>
   )
 }
