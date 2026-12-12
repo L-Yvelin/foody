@@ -3,14 +3,14 @@ import { CategorySelect } from '../components/category-select'
 import { foodById, searchFoods } from '../../domain/catalog'
 import type { Food } from '../../domain/food'
 import { COURSES, mostUsedFoodIds, type Course } from '../../domain/meal'
-import { addFood, draftItems, savedMeals } from '../../state/store'
+import { addFood, draftItems, foodUsage } from '../../state/store'
 
 const FREQUENT_FOODS = 6
 const SEARCH_RESULTS = 12
 
 function frequentFoods(): Food[] {
   const present = new Set(draftItems.value.map((item) => item.foodId))
-  return mostUsedFoodIds(savedMeals.value)
+  return mostUsedFoodIds(foodUsage.value)
     .filter((foodId) => !present.has(foodId))
     .flatMap((foodId) => foodById(foodId) ?? [])
     .slice(0, FREQUENT_FOODS)
@@ -50,7 +50,7 @@ export function FoodPicker() {
           </button>
         ))}
       </div>
-      {!isFiltered && results.length > 0 && <p class="hint">Souvent utilisés</p>}
+      {!isFiltered && results.length > 0 && <p class="hint">Vos aliments les plus choisis</p>}
       <div class="chip-list">
         {isFiltered && results.length === 0 && <span class="muted">Aucun résultat</span>}
         {results.map((food) => (

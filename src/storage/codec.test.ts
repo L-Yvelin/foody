@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseMealItems, parseSetupDone, parseTheme } from './codec'
+import { parseFoodUsage, parseMealItems, parseSetupDone, parseTheme } from './codec'
 
 describe('parseMealItems', () => {
   it('keeps the dessert course and drops any other course value', () => {
@@ -12,6 +12,13 @@ describe('parseMealItems', () => {
       { foodId: 'banane', grams: 120, course: 'dessert' },
       { foodId: 'riz-complet-cuit', grams: 200 },
     ])
+  })
+})
+
+describe('parseFoodUsage', () => {
+  it('keeps positive counts of known foods only', () => {
+    expect(parseFoodUsage({ banane: 3, inconnu: 2, 'tofu-nature': 0, 'sel-iode': 1.5 })).toEqual({ banane: 3 })
+    expect(parseFoodUsage('rien')).toEqual({})
   })
 })
 

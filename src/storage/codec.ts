@@ -1,5 +1,5 @@
 import { foodById } from '../domain/catalog'
-import type { MealItem, SavedMeal } from '../domain/meal'
+import type { FoodUsage, MealItem, SavedMeal } from '../domain/meal'
 import { DEFAULT_THEME, THEMES, type Theme } from '../domain/theme'
 import {
   COVERABLE_NUTRIENTS,
@@ -48,6 +48,16 @@ export function parseSettings(value: unknown): Settings {
         )
       : [...DEFAULT_SETTINGS.coveredNutrients],
   }
+}
+
+export function parseFoodUsage(value: unknown): FoodUsage {
+  if (!isRecord(value)) return {}
+  return Object.fromEntries(
+    Object.entries(value).filter(
+      (entry): entry is [string, number] =>
+        foodById(entry[0]) !== undefined && Number.isInteger(entry[1]) && (entry[1] as number) > 0,
+    ),
+  )
 }
 
 export function parseTheme(value: unknown): Theme {

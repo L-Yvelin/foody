@@ -1,17 +1,26 @@
 import { describe, expect, it } from 'vitest'
-import { hasDessert, itemCourse, itemShares, mostUsedFoodIds, type SavedMeal } from './meal'
+import {
+  hasDessert,
+  itemCourse,
+  itemShares,
+  mostUsedFoodIds,
+  usageOfItems,
+  withFoodUse,
+} from './meal'
 
-function meal(...foodIds: string[]): SavedMeal {
-  return { id: foodIds.join('-'), name: '', savedAt: '2026-01-01T00:00:00.000Z', items: foodIds.map((foodId) => ({ foodId, grams: 100 })) }
-}
-
-describe('mostUsedFoodIds', () => {
-  it('ranks foods by the number of saved meals that use them', () => {
-    expect(mostUsedFoodIds([meal('riz', 'tofu'), meal('tofu', 'sel'), meal('tofu', 'sel')])).toEqual(['tofu', 'sel', 'riz'])
+describe('food usage', () => {
+  it('counts one use per selection', () => {
+    expect(withFoodUse(withFoodUse({ riz: 2 }, 'riz'), 'tofu')).toEqual({ riz: 3, tofu: 1 })
   })
 
-  it('returns nothing without saved meals', () => {
-    expect(mostUsedFoodIds([])).toEqual([])
+  it('counts the foods of a list of items', () => {
+    const items = ['riz', 'tofu', 'riz'].map((foodId) => ({ foodId, grams: 100 }))
+    expect(usageOfItems(items)).toEqual({ riz: 2, tofu: 1 })
+  })
+
+  it('ranks the most selected foods first', () => {
+    expect(mostUsedFoodIds({ riz: 1, tofu: 5, sel: 3 })).toEqual(['tofu', 'sel', 'riz'])
+    expect(mostUsedFoodIds({})).toEqual([])
   })
 })
 

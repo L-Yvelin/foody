@@ -1,14 +1,22 @@
 import { computed, effect, signal } from '@preact/signals'
 import { foodById } from '../domain/catalog'
-import { exampleMeals } from '../domain/example-meals'
+import { exampleMeals, isExampleMeal } from '../domain/example-meals'
 import { usualPortion } from '../domain/food'
-import type { Course, MealItem, SavedMeal } from '../domain/meal'
+import {
+  usageOfItems,
+  withFoodUse,
+  type Course,
+  type FoodUsage,
+  type MealItem,
+  type SavedMeal,
+} from '../domain/meal'
 import { assessMeal } from '../domain/scoring'
 import { DEFAULT_SETTINGS, type Settings } from '../domain/settings'
 import { suggestImprovements } from '../domain/suggestions'
 import { DEFAULT_THEME, type Theme } from '../domain/theme'
 import { parseBackup, serializeBackup } from '../storage/backup'
 import {
+  parseFoodUsage,
   parseMealItems,
   parseSavedMeals,
   parseSettings,
@@ -27,6 +35,17 @@ export const savedMeals = signal<SavedMeal[]>(
   storedMeals === undefined ? exampleMeals(new Date()) : parseSavedMeals(storedMeals),
 )
 
+const storedUsage = readStored('usage')
+export const foodUsage = signal<FoodUsage>(
+  storedUsage === undefined
+    ? usageOfItems([
+        ...savedMeals.value.filter((meal) => !isExampleMeal(meal)).flatMap((meal) => meal.items),
+        ...draftItems.value,
+      ])
+    : parseFoodUsage(storedUsage),
+)
+
+effect(() => writeStored('usage', foodUsage.value))
 effect(() => writeStored('settings', settings.value))
 effect(() => {
   writeStored('theme', theme.value)
@@ -58,6 +77,7 @@ export function addFood(foodId: string, grams?: number, course: Course = 'main')
   if (!food) return
   const item: MealItem = { foodId, grams: grams ?? usualPortion(food).grams }
   draftItems.value = [...draftItems.value, course === 'dessert' ? { ...item, course } : item]
+  foodUsage.value = withFoodUse(foodUsage.value, foodId)
 }
 
 export function setItemCourse(index: number, course: Course): void {
@@ -136,6 +156,7 @@ export function resetEverything(): void {
   draftItems.value = []
   settings.value = { ...DEFAULT_SETTINGS }
   theme.value = DEFAULT_THEME
+  foodUsage.value = {}
   setupDone.value = false
 }
 

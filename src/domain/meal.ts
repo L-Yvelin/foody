@@ -29,12 +29,20 @@ export interface SavedMeal {
   items: MealItem[]
 }
 
-export function mostUsedFoodIds(meals: readonly SavedMeal[]): string[] {
-  const uses = new Map<string, number>()
-  for (const meal of meals) {
-    for (const { foodId } of meal.items) uses.set(foodId, (uses.get(foodId) ?? 0) + 1)
-  }
-  return [...uses.entries()].sort(([, first], [, second]) => second - first).map(([foodId]) => foodId)
+export type FoodUsage = Record<string, number>
+
+export function withFoodUse(usage: FoodUsage, foodId: string): FoodUsage {
+  return { ...usage, [foodId]: (usage[foodId] ?? 0) + 1 }
+}
+
+export function usageOfItems(items: readonly MealItem[]): FoodUsage {
+  return items.reduce<FoodUsage>((usage, item) => withFoodUse(usage, item.foodId), {})
+}
+
+export function mostUsedFoodIds(usage: FoodUsage): string[] {
+  return Object.entries(usage)
+    .sort(([, first], [, second]) => second - first)
+    .map(([foodId]) => foodId)
 }
 
 export function itemShares(items: readonly MealItem[], index: number): NutrientAmounts {
