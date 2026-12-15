@@ -12,7 +12,7 @@ export function NutrientSelect({ value, onChange }: NutrientSelectProps) {
   return (
     <SelectField
       label="Classer par nutriment"
-      placeholder="Classer par nutriment…"
+      placeholder="Classer par nutriment"
       value={value ?? ''}
       options={NUTRIENT_OPTIONS}
       onChange={(selected) => onChange((selected || null) as NutrientKey | null)}

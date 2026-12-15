@@ -11,8 +11,8 @@ const CATEGORY_OPTIONS = FOOD_CATEGORIES.map((name) => ({ value: name, label: na
 export function CategorySelect({ value, onChange }: CategorySelectProps) {
   return (
     <SelectField
-      label="Catégorie"
-      placeholder="Toutes catégories"
+      label="Filtrer par catégorie"
+      placeholder="Filtrer par catégorie"
       value={value}
       options={CATEGORY_OPTIONS}
       onChange={onChange}
