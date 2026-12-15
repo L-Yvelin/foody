@@ -352,9 +352,44 @@ h2 + .course-title {
   min-width: 0;
 }
 
-.toolbar > select {
+.toolbar > .select-field {
   flex: 1 1 200px;
   min-width: 0;
+}
+
+.select-field {
+  position: relative;
+  display: flex;
+}
+
+.select-field > select {
+  flex: 1;
+  min-width: 0;
+}
+
+.select-field:has(.select-clear) > select {
+  padding-right: 62px;
+}
+
+.select-clear {
+  position: absolute;
+  top: 50%;
+  right: 32px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  background: none;
+  color: var(--color-muted);
+  border: 0;
+  border-radius: var(--radius-control);
+  font-size: 13px;
+  line-height: 1;
+  translate: 0 -50%;
+}
+
+.select-clear:hover {
+  background: var(--color-stripe);
+  color: var(--color-ink);
 }
 
 .toolbar-spaced {
