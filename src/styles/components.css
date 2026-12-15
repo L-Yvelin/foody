@@ -434,6 +434,19 @@ h2 + .course-title {
   content: '+';
 }
 
+.chip-amount {
+  margin-left: 8px;
+  font-family: var(--font-data);
+  font-size: 12px;
+}
+
+.food-amount {
+  float: right;
+  font-family: var(--font-data);
+  font-size: 13px;
+  font-weight: 400;
+}
+
 .quantity {
   display: inline-flex;
   gap: 6px;
