@@ -11,8 +11,8 @@ const NUTRIENT_OPTIONS = NUTRIENT_KEYS.map((key) => ({ value: key, label: NUTRIE
 export function NutrientSelect({ value, onChange }: NutrientSelectProps) {
   return (
     <SelectField
-      label="Classer par nutriment"
-      placeholder="Classer par nutriment"
+      label="Nutriment"
+      placeholder="Tous nutriments"
       value={value ?? ''}
       options={NUTRIENT_OPTIONS}
       onChange={(selected) => onChange((selected || null) as NutrientKey | null)}
