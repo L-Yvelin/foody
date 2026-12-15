@@ -62,7 +62,7 @@ export function FoodsView() {
   const [pageIndex, setPageIndex] = useState(0)
   const [nutrient, setNutrient] = useState<NutrientKey | null>(null)
   const matches = searchFoods(query, category)
-  const foods = nutrient ? richestFirst(matches, nutrient, 'per100g') : matches
+  const foods = nutrient ? richestFirst(matches, nutrient) : matches
   const page = paginate(foods, pageIndex, FOODS_PER_PAGE)
   const showPage = (index: number) => {
     setPageIndex(index)

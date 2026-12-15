@@ -1,4 +1,4 @@
-import { usualPortion, type Food } from './food'
+import type { Food } from './food'
 import type { NutrientKey } from './nutrients'
 import { FOODS } from '../data/foods.generated'
 
@@ -23,19 +23,7 @@ export function searchFoods(query: string, category = ''): Food[] {
   )
 }
 
-export type AmountBasis = 'per100g' | 'usualPortion'
-
-export function nutrientAmount(food: Food, nutrient: NutrientKey, basis: AmountBasis): number | null {
-  const value = food.per100g[nutrient]
-  if (value === null || basis === 'per100g') return value
-  return (value * usualPortion(food).grams) / 100
-}
-
-export function richestFirst(
-  foods: readonly Food[],
-  nutrient: NutrientKey,
-  basis: AmountBasis,
-): Food[] {
-  const amountOf = (food: Food): number => nutrientAmount(food, nutrient, basis) ?? -1
+export function richestFirst(foods: readonly Food[], nutrient: NutrientKey): Food[] {
+  const amountOf = (food: Food): number => food.per100g[nutrient] ?? -1
   return [...foods].sort((first, second) => amountOf(second) - amountOf(first))
 }

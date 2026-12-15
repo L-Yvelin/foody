@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { FOODS, FOOD_CATEGORIES, FOOD_TABLE } from '../data/foods.generated'
-import { foodById, nutrientAmount, richestFirst, searchFoods } from './catalog'
+import { foodById, richestFirst, searchFoods } from './catalog'
 import { sourceUrl, type Portion } from './food'
 import { NUTRIENT_KEYS } from './nutrients'
 
@@ -154,22 +154,11 @@ describe('catalog', () => {
 
 describe('richestFirst', () => {
   it('ranks foods by their content per 100 g, unknown values last', () => {
-    const ranked = richestFirst(FOODS, 'iron', 'per100g')
+    const ranked = richestFirst(FOODS, 'iron')
     const amounts = ranked.map((food) => food.per100g.iron)
     const known = amounts.filter((amount) => amount !== null)
     expect(known).toEqual([...known].sort((first, second) => second - first))
     expect(amounts.slice(known.length).every((amount) => amount === null)).toBe(true)
     expect(ranked).toHaveLength(FOODS.length)
-  })
-
-  it('can rank by what the usual portion brings', () => {
-    const ranked = richestFirst(FOODS, 'protein', 'usualPortion')
-    const amounts = ranked.map((food) => nutrientAmount(food, 'protein', 'usualPortion') ?? -1)
-    expect(amounts).toEqual([...amounts].sort((first, second) => second - first))
-    const tofu = foodById('tofu-nature')
-    if (!tofu) throw new Error('tofu-nature is missing')
-    expect(nutrientAmount(tofu, 'protein', 'usualPortion')).toBeCloseTo(
-      ((tofu.per100g.protein ?? 0) * (tofu.portions[1]?.grams ?? 0)) / 100,
-    )
   })
 })
